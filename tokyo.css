@@ -1,0 +1,122 @@
+/* =========================================================
+   도쿄 가족여행 전용 추가 스타일 (styles.css · family.css 위에 얹음)
+   ========================================================= */
+:root { --d4: #d3e4ef; --shop: #c7d7ee; --event: #ecd9a6; }
+:root[data-theme="dark"] { --d4: #3a5666; --shop: #3e5674; --event: #7a6a3e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --d4: #3a5666; --shop: #3e5674; --event: #7a6a3e; } }
+.dc4 { --c: var(--d4); }
+.c-shop { --c: var(--shop); }
+.c-event { --c: var(--event); }
+
+/* 4일 구성 */
+.day-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.day-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .day-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .day-cards { grid-template-columns: 1fr; }
+  .day-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.dc-m span:first-child { font-weight: 600; color: var(--fg-2); }
+.side-days { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+.side-days button small { display: inline !important; margin-left: 4px; }
+
+/* 취향 포인트 */
+.likes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+@media (max-width: 860px) { .likes { grid-template-columns: 1fr; } }
+.like { padding: 14px 16px; display: grid; gap: 10px; align-content: start; }
+.like-hd { display: grid; gap: 2px; }
+.like-hd b { font-size: 15px; }
+.like-hd span { font-size: 12.5px; color: var(--fg-2); }
+.like-picks { display: grid; gap: 6px; }
+.like-pick { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; gap: 8px; text-align: left; font: inherit; font-size: 13px; color: inherit; cursor: pointer;
+  padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); }
+.like-pick i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.like-pick small { font-family: var(--mono); font-size: 11px; color: var(--fg-3); white-space: nowrap; }
+.like-pick:hover { border-color: var(--c); box-shadow: 0 0 0 1px var(--c) inset; }
+
+/* 날씨 차트 */
+.wx-card { display: block; padding: 0 0 14px; }
+.wx-card .card-hd { padding: 14px 16px 4px; }
+.fig-wx { position: relative; height: 190px; margin: 0 8px; }
+.fig-wx svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fig-wx .gl { stroke: var(--line); stroke-width: 1; }
+.fig-wx .gt { fill: var(--fg-3); font-size: 10px; font-family: var(--mono); }
+.fig-wx .wx-bar { fill: var(--blue); opacity: .75; }
+.fig-wx .wx-pv { fill: var(--blue-ink); font-size: 10.5px; font-family: var(--mono); font-weight: 600; }
+.fig-wx .wx-hi, .fig-wx .wx-lo { fill: none; stroke-width: 2; stroke-linejoin: miter; }
+.fig-wx .wx-hi { stroke: var(--fg); }
+.fig-wx .wx-lo { stroke: var(--fg-3); stroke-dasharray: 5 4; }
+.fig-wx .wx-pt { fill: var(--surface); stroke-width: 2; }
+.fig-wx .wx-hi-pt { stroke: var(--fg); }
+.fig-wx .wx-lo-pt { stroke: var(--fg-3); }
+.fig-wx .wx-t { fill: var(--fg); font-size: 11px; font-weight: 700; font-family: var(--mono); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+.wx-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 8px 16px 0; }
+.wx { display: grid; gap: 1px; padding: 8px 10px; border-radius: 9px; background: var(--surface-2); border-top: 3px solid var(--c); font-size: 12px; min-width: 0; }
+.wx b { font-size: 12.5px; }
+.wx span { color: var(--fg-2); }
+.wx em { font-style: normal; font-family: var(--mono); font-size: 11px; color: var(--fg-3); }
+.wx small { font-size: 11px; color: var(--fg-2); }
+.wx-links { padding: 10px 16px 0; }
+@media (max-width: 600px) { .wx-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* 항공 */
+.pass-meta dd a { color: var(--blue-ink); }
+.pass-meta dd .tip { margin-left: 4px; vertical-align: 1px; }
+
+/* 지도 */
+.map-wrap .land-bg { fill: var(--land); }
+.map-wrap .sea { fill: var(--sea); stroke: var(--coast); stroke-width: .8; }
+.map-wrap .river { fill: none; stroke: var(--coast); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
+.map-wrap .riv-t { fill: var(--coast); font-size: 10.5px; font-weight: 700; }
+.map-wrap .rt.dc1 { stroke-dasharray: 1 0; }
+.map-wrap .rt.dc2 { stroke-width: 5; stroke-dasharray: 1 0; }
+.map-wrap .rt.dc3 { stroke-dasharray: 8 5; }
+.map-wrap .rt.dc4 { stroke-dasharray: 2 5; stroke-width: 4.5; }
+.map-wrap .pt text { font-size: 11.5px; }
+
+/* 시간 배분 누적 막대 */
+.stk { display: grid; gap: 8px; }
+.stk-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) 40px; gap: 8px; align-items: center; font-size: 12.5px; }
+.stk-row .lb { color: var(--fg-2); }
+.stk-tr { display: flex; height: 18px; border-radius: 3px; overflow: hidden; background: var(--surface-2); }
+.stk-tr i { display: block; height: 100%; background: var(--c); border-right: 1px solid var(--surface); }
+.stk-row .vv { text-align: right; font-family: var(--mono); font-weight: 600; }
+.stk-lg { margin-top: 10px; }
+
+/* 구간표 */
+#legTable td[data-l="교통수단"] .tbd { white-space: nowrap; }
+#legTable th:nth-child(5) { text-align: right; }
+#legTable th:nth-child(4) { text-align: left; }
+
+/* 숙소 · 마트 */
+.marts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 860px) { .marts { grid-template-columns: 1fr; } }
+.mart { padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+.mart.star { box-shadow: 0 0 0 1px var(--green) inset; border-color: var(--green); }
+.mt-hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.mt-hd b { font-size: 14.5px; }
+.mt-h { font-family: var(--mono); font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); white-space: nowrap; }
+.mart.star .mt-h { background: var(--green); color: #12301f; }
+.mart p { margin: 0; font-size: 13px; color: var(--fg-2); }
+.hotel-pick .label .tip { margin-left: 4px; }
+
+/* 저녁 예산 범위 막대 */
+.budget-card > div { padding: 16px; }
+.rng { display: grid; gap: 10px; }
+.rng-row, .rng-ax { display: grid; grid-template-columns: 150px minmax(0, 1fr) 52px; gap: 10px; align-items: center; font-size: 12.5px; }
+.rng-row .lb { display: grid; color: var(--fg); font-weight: 600; min-width: 0; }
+.rng-row .lb small { font-weight: 400; color: var(--fg-3); font-size: 11px; }
+.rng-row .lb .tip { display: inline-grid; margin-left: 4px; }
+.rng-tr { position: relative; height: 16px; background-image: linear-gradient(to right, var(--line) 1px, transparent 1px); background-size: 25% 100%; }
+.rng-bar { position: absolute; top: 2px; bottom: 2px; background: var(--green); border-radius: 3px; }
+.rng-cap { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed var(--fg-2); }
+.rng-row .vv { text-align: right; font-family: var(--mono); font-weight: 600; white-space: nowrap; }
+.rng-ax { margin-top: 6px; font-family: var(--mono); font-size: 10.5px; color: var(--fg-3); }
+.rng-ax .ticks { display: flex; justify-content: space-between; }
+.rng-note { margin: 10px 0 0; display: flex; align-items: center; gap: 6px; }
+.cap-key { display: inline-block; width: 0; height: 12px; border-left: 2px dashed var(--fg-2); }
+@media (max-width: 560px) { .rng-row, .rng-ax { grid-template-columns: 104px minmax(0, 1fr) 44px; gap: 8px; } }
+@media (max-width: 600px) {
+  .route-code { flex-wrap: nowrap; white-space: nowrap; gap: 5px; font-size: clamp(14px, 4.4vw, 22px); }
+  .route-code i { min-width: 10px; }
+}

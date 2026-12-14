@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>도쿄 가족여행 2026</title>
+<meta name="description" content="도쿄 가족여행 (2026.12.19~12.22 · 아사쿠사 · 아키하바라 · 스기나미 · 나카노 · 하라주쿠 · 오다이바)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="도쿄 가족여행">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json?v=1">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css?v=1">
+<link rel="stylesheet" href="family.css?v=1">
+<link rel="stylesheet" href="tokyo.css?v=1">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#overview" data-jump="overview"><b>도쿄 가족여행</b><span>아사쿠사 · 아키하바라 · 나카노 · 하라주쿠</span></a>
+    <nav class="nav-top" aria-label="섹션 이동">
+      <a href="#overview" data-jump="overview" data-nav="overview">개요</a>
+      <a href="#route" data-jump="route" data-nav="route">교통</a>
+      <a href="#schedule" data-jump="schedule" data-nav="schedule">일정</a>
+      <a href="#hotel" data-jump="hotel" data-nav="hotel">숙소</a>
+      <a href="#food" data-jump="food" data-nav="food">식사</a>
+      <a href="#check" data-jump="check" data-nav="check">기타 <small>(준비 · 연락 · 출처)</small></a>
+    </nav>
+    <button class="theme-btn install-btn" id="installBtn" type="button" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>앱 설치</span>
+    </button>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="테마 전환">테마</button>
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="drawer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+  <div class="tabstrip-wrap">
+    <nav class="tabstrip" id="tabstrip" aria-label="탭 이동">
+      <a href="#overview" data-jump="overview" data-nav="overview">개요</a>
+      <a href="#route" data-jump="route" data-nav="route">교통</a>
+      <a href="#schedule" data-jump="schedule" data-nav="schedule">일정</a>
+      <a href="#hotel" data-jump="hotel" data-nav="hotel">숙소</a>
+      <a href="#food" data-jump="food" data-nav="food">식사</a>
+      <a href="#check" data-jump="check" data-nav="check">기타</a>
+    </nav>
+  </div>
+</header>
+
+<aside class="side" id="side" aria-label="가로 화면 메뉴">
+  <a class="side-brand" href="#overview" data-jump="overview"><img src="icons/icon-192.png" alt="" width="36" height="36"><span><b>도쿄<br>가족여행</b><small>2026.12.19 ~ 12.22</small></span></a>
+  <nav class="side-nav" aria-label="섹션 이동">
+    <a href="#overview" data-jump="overview" data-nav="overview">개요<small>D-Day · 취향 · 날씨</small></a>
+    <a href="#route" data-jump="route" data-nav="route">교통<small>항공 · 동선 · 구간표</small></a>
+    <a href="#schedule" data-jump="schedule" data-nav="schedule">일정<small>일자별 세부 일정</small></a>
+    <a href="#hotel" data-jump="hotel" data-nav="hotel">숙소<small>키타야마 · 주변 마트</small></a>
+    <a href="#food" data-jump="food" data-nav="food">식사<small>맛집 · 예산 · 요금</small></a>
+    <a href="#check" data-jump="check" data-nav="check">기타<small>준비 · 메모 · 연락처</small></a>
+  </nav>
+  <div class="side-days"><button type="button" data-goday="d1">Day 1<small>12/19</small></button><button type="button" data-goday="d2">Day 2<small>12/20</small></button><button type="button" data-goday="d3">Day 3<small>12/21</small></button><button type="button" data-goday="d4">Day 4<small>12/22</small></button></div>
+  <div class="side-now" id="sideNow"></div>
+  <div class="side-tools" id="sideTools"></div>
+</aside>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-label="전체 메뉴" aria-hidden="true">
+  <div class="drawer-hd">
+    <div><b>도쿄 가족여행</b><span>2026.12.19 ~ 12.22 · 3박 4일</span></div>
+    <button class="menu-btn" id="menuClose" type="button" aria-label="메뉴 닫기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <nav class="drawer-nav" aria-label="섹션 이동">
+    <a href="#overview" data-jump="overview" data-nav="overview"><i>01</i>개요<small>D-Day · 취향 포인트 · 날씨</small></a>
+    <a href="#route" data-jump="route" data-nav="route"><i>02</i>교통<small>항공편 · 동선도 · 구간표</small></a>
+    <a href="#schedule" data-jump="schedule" data-nav="schedule"><i>03</i>일정<small>일자별 세부 일정</small></a>
+    <div class="drawer-sub">
+      <button type="button" data-goday="d1">Day 1 · 12/19</button>
+      <button type="button" data-goday="d2">Day 2 · 12/20</button>
+      <button type="button" data-goday="d3">Day 3 · 12/21</button>
+      <button type="button" data-goday="d4">Day 4 · 12/22</button>
+    </div>
+    <a href="#hotel" data-jump="hotel" data-nav="hotel"><i>04</i>숙소<small>키타야마 호텔 아사쿠사 · 마트</small></a>
+    <a href="#food" data-jump="food" data-nav="food"><i>05</i>식사<small>식사 계획 · 저녁 예산 · 교통비</small></a>
+    <a href="#check" data-jump="check" data-nav="check"><i>06</i>기타<small>체크리스트 · 연락처 · 출처</small></a>
+  </nav>
+</aside>
+
+<button class="to-top" id="toTop" type="button" aria-label="맨 위로" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+</button>
+
+<main>
+  <!-- ① 개요 -->
+  <section class="page" data-page="overview" id="overview" aria-label="여행 개요">
+    <div class="hero-main">
+      <div>
+        <div class="kicker">Family Trip Itinerary · Tokyo 2026</div>
+        <h1 id="heroTitle"></h1>
+        <div class="sub" id="heroSub"></div>
+        <div class="route-code" aria-label="인천에서 나리타, 아사쿠사를 거쳐 인천">ICN<i></i>NRT<i></i>아사쿠사<i></i>NRT<i></i>ICN</div>
+      </div>
+      <div class="dday">
+        <span class="status-pill" id="statusPill">출발 전</span>
+        <div class="big" id="ddayBig">D-</div>
+        <div class="lbl" id="ddayLbl"></div>
+      </div>
+      <div class="travelers" id="travelers"></div>
+    </div>
+    <div class="card ios-hint" id="iosHint" hidden>
+      <b>홈 화면에 앱으로 추가</b>
+      <span>Safari 하단 <em>공유</em> 버튼 → <em>홈 화면에 추가</em> 선택 시 앱처럼 설치되며, 한 번 열어 둔 내용은 지하철 · 해외 데이터 약한 곳에서도 열람 가능함.</span>
+      <button class="reset-btn" id="iosHintClose" type="button">닫기</button>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="day-cards" id="dayCards"></div>
+    <div class="sub-head"><h3>가족 취향 포인트</h3></div>
+    <div class="likes" id="likes"></div>
+    <div class="card weather-card wx-card" id="weatherCard"></div>
+  </section>
+
+  <!-- ② 교통 -->
+  <section class="page" data-page="route" id="route" aria-labelledby="h-route">
+    <div class="sec-head"><div><span class="eyebrow">Transport</span><h2 id="h-route">항공 · 동선 · 대중교통</h2></div><p>4인 · 지하철 · JR · 공항철도 · 소요시간은 추정치</p></div>
+    <div class="passes" id="flights"></div>
+    <div class="route-grid" style="margin-top:12px">
+      <div class="card map-card"><div class="card-hd"><b>도쿄 도심 동선 개략도</b><div class="legend" id="mapLegend"></div></div><div class="map-wrap" id="routeMap"></div><p class="cap">개략 좌표 · 직선 연결로 실제 노선 경로 아님 · 해안선 단순화 · 나리타공항은 지도 범위 밖(동쪽 약 60km)</p></div>
+      <div class="charts-col">
+        <div class="card chart-card"><div class="card-hd"><b>일별 지상 이동시간</b><span class="muted small">단위 분 · 항공 제외</span></div><div id="kmChart"></div></div>
+        <div class="card chart-card"><div class="card-hd"><b>일별 시간 배분</b><span class="muted small">일정 구분별 누적 · 단위 h</span></div><div id="hrChart"></div></div>
+      </div>
+    </div>
+    <div class="sub-head"><h3>구간별 이동표</h3></div>
+    <div class="ctable-wrap"><table class="ctable" id="legTable"></table></div>
+    <ul class="notes" id="driveNotes"></ul>
+  </section>
+
+  <!-- ③ 일정 -->
+  <section class="page" data-page="schedule" id="schedule" aria-labelledby="h-schedule">
+    <div class="sec-head"><div><span class="eyebrow">Itinerary</span><h2 id="h-schedule">일자별 세부 일정</h2></div><p>진행 중 일정 자동 강조 · 막대 클릭 시 상세 이동</p></div>
+    <div class="day-tabs" id="dayTabs" role="tablist" aria-label="일자 선택"></div>
+    <div class="sch-grid">
+      <aside class="sch-side">
+        <div class="card now-card" id="nowCard"></div>
+        <div class="card day-brief" id="dayBrief"></div>
+      </aside>
+      <div class="sch-main">
+        <div class="card gantt" id="gantt"></div>
+        <ol class="timeline" id="timeline" aria-live="polite"></ol>
+      </div>
+    </div>
+    <p class="tz-note">※ 일본과 한국은 시차 없음 (JST = KST). 이동 시간은 추정치 — 당일 구글 지도 · 역 안내로 재확인 필요.</p>
+  </section>
+
+  <!-- ④ 숙소 -->
+  <section class="page" data-page="hotel" id="hotel" aria-labelledby="h-hotel">
+    <div class="sec-head"><div><span class="eyebrow">Stay</span><h2 id="h-hotel">숙소</h2></div><p>키타야마 호텔 아사쿠사 · 3박 · 아파트형</p></div>
+    <div class="card hotel-pick" id="hotelPick"></div>
+    <div class="sub-head"><h3>숙소 특징</h3></div>
+    <div class="fac-chips" id="hotelFac"></div>
+    <div class="sub-head"><h3>숙소 근처 마트 (아침 장보기)</h3></div>
+    <div class="marts" id="marts"></div>
+  </section>
+
+  <!-- ⑤ 식사 -->
+  <section class="page" data-page="food" id="food" aria-labelledby="h-food">
+    <div class="sec-head"><div><span class="eyebrow">Food</span><h2 id="h-food">식사 계획 · 예산</h2></div><p>아침 숙소 · 점심 라멘 · 우동 · 편의점 · 저녁 초밥 · 노포</p></div>
+    <div class="food-grid" id="foodGrid"></div>
+    <div class="sub-head"><h3>저녁 예산 비교 (4인 · 만 원)</h3></div>
+    <div class="card chart-card budget-card"><div id="budgetChart"></div></div>
+    <div class="sub-head"><h3>교통비 · 입장료 (4인 · 성인 요금)</h3></div>
+    <div class="card fee-card" id="feeCard"></div>
+  </section>
+
+  <!-- ⑥ 기타 -->
+  <section class="page" data-page="check" id="check" aria-labelledby="h-check">
+    <div class="sec-head"><div><span class="eyebrow">Checklist</span><h2 id="h-check">출발 전 준비 점검</h2></div><p>체크 · 메모 모두 가족 공유 (서버 저장)</p></div>
+    <div class="card check-head">
+      <span class="small">준비 진행률</span>
+      <div class="progress" aria-hidden="true"><i id="ckBar"></i></div>
+      <span class="cnt" id="ckCnt">0 / 0</span>
+      <button class="reset-btn" id="ckReset" type="button">전체 해제</button>
+    </div>
+    <div class="sync-state s-local" id="syncState"><b>로컬</b><span>서버 미연결</span></div>
+    <ul class="checks" id="checks"></ul>
+
+    <div class="sec-head" style="margin-top:16px"><div><span class="eyebrow">Contacts</span><h2>주요 연락처</h2></div></div>
+    <div class="emg" id="emg"></div>
+
+    <details class="card src-fold footnotes" id="sources">
+      <summary><span class="eyebrow">Sources</span><b>출처</b><span class="muted small" id="srcCount"></span></summary>
+      <div id="footnotes"></div>
+    </details>
+  </section>
+
+  <nav class="pager" id="pager" aria-label="이전 · 다음 탭"></nav>
+  <div class="foot"><span id="rev"></span> · 가족 공유용<br><small id="diag" class="diag"></small></div>
+</main>
+<script src="sync-config.js?v=1"></script>
+<script src="data.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
