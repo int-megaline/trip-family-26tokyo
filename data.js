@@ -39,7 +39,6 @@
       divercity: { f: "DiverCity Tokyo Plaza 3.jpg", by: "Syced", lic: "CC0", cap: "다이버시티 도쿄 플라자" },
       fireworks: { f: "Rainbow Bridge (Tokyo) - Fireworks 9.jpg", by: "Kakidai", lic: "CC BY-SA 4.0", cap: "레인보우 브리지 · 오다이바 불꽃" },
       aquacity: { f: "Aqua City Odaiba.jpg", by: "Syced", lic: "CC0", cap: "아쿠아시티 오다이바" },
-      kaiten: { f: "迴轉壽司 Conveyor Belt Sushi.png", by: "Scgigi.chang", lic: "CC BY-SA 3.0", cap: "회전초밥 (메뉴 예시)" },
       animate: { f: "Animate Akihabara 20250901 102509.jpg", by: "Taufik", lic: "CC0", cap: "애니메이트 아키하바라" },
       taito: { f: "Taito Station Akihabara -01.jpg", by: "Aimaimyi", lic: "CC BY-SA 3.0", cap: "타이토 스테이션 아키하바라" },
       mandarakeakb: { f: "Mandarake Complex, Akihabara.jpg", by: "street viewer", lic: "CC BY 2.0", cap: "만다라케 컴플렉스 (아키하바라)" },
@@ -350,7 +349,7 @@
 
     foods: [
       { d: "Day 1 점심", name: "카모토네기 / 요로이야", ph: "ramen", area: "아사쿠사", menu: "오리 육수 라멘 · 유자 쇼유 라멘", price: "1인 약 1,000~1,080엔", note: "토요일 피크(12시~) 대기 시 다른 후보로", q: "鴨to葱 浅草", fn: 1 },
-      { d: "Day 1 저녁", name: "KAITEN TOKYO SUSHI", ph: "kaiten", area: "아쿠아시티 오다이바 6F", menu: "회전초밥 · 야경", price: "4인 약 12~15만 원", note: "토 22:00 마감 · 불꽃 직후 귀가 인파 회피", q: "AQUA CiTY ODAIBA", fn: 1, star: true },
+      { d: "Day 1 저녁", name: "KAITEN TOKYO SUSHI", ph: "aquacity", area: "아쿠아시티 오다이바 6F", menu: "회전초밥 · 야경", price: "4인 약 12~15만 원", note: "토 22:00 마감 · 불꽃 직후 귀가 인파 회피", q: "AQUA CiTY ODAIBA", fn: 1, star: true },
       { d: "Day 2 점심", name: "마루가메 제면 / 이부키야 세이멘", ph: "marugame", area: "아키하바라", menu: "우동 + 튀김 · 우동 덮밥 세트", price: "1인 500~950엔", note: "11:15 이른 점심 · 12:00 만다라케 전 종료", q: "丸亀製麺 アトレ秋葉原1", fn: 1 },
       { d: "Day 2 저녁", name: "스시잔마이 가미나리몬점", ph: "sushizanmai", area: "아사쿠사", menu: "회전초밥", price: "4인 약 12~15만 원", note: "비 · 추위 → 숙소 근처 마무리", q: "すしざんまい 雷門店", fn: 1 },
       { d: "Day 3 저녁", name: "아사쿠사 몬자야키", ph: "monja", area: "아사쿠사", menu: "몬자야키 · 오코노미야키 (직원이 구워 줌)", price: "4인 약 8~12만 원", note: "18:40 · Day 2 대안으로도 가능", q: "浅草 もんじゃ焼き", fn: 1 },
