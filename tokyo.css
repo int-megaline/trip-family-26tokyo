@@ -120,3 +120,6 @@
   .route-code { flex-wrap: nowrap; white-space: nowrap; gap: 5px; font-size: clamp(14px, 4.4vw, 22px); }
   .route-code i { min-width: 10px; }
 }
+.hotel-pick .hp-ph { margin: 0 0 12px; border-radius: 10px; overflow: hidden; }
+.hotel-pick .hp-ph img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.ph figcaption em { font-style: normal; color: var(--fg-3); font-size: 11px; }

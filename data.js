@@ -9,8 +9,8 @@
    ========================================================= */
 (function () {
   window.TRIP = {
-    revision: "R2",
-    updated: "2026-12-14",
+    revision: "R3",
+    updated: "2026-12-15",
     title: "도쿄 가족여행",
     period: { label: "2026.12.19(토) ~ 12.22(화)", nights: "3박 4일" },
     departAt: "2026-12-19T08:10:00+09:00",
@@ -32,7 +32,8 @@
 
     /* 대표 사진 — Wikimedia Commons (f: 파일명 · by: 저작자 · lic: 라이선스) · '예시'는 같은 메뉴 · 같은 체인의 다른 매장 사진 */
     photos: {
-      icn: { f: "Incheon International Airport Terminal 2 279.jpg", by: "Twotwo2019", lic: "CC BY 4.0", cap: "인천공항 제2여객터미널" },
+      icn: { src: "img/icn-t2.jpg", by: "가족 제공", cap: "인천공항 제2여객터미널" },
+      hotel: { src: "img/kitayama-hotel.jpg", by: "가족 제공", cap: "키타야마 호텔 아사쿠사 · 디럭스 아파트" },
       narita: { f: "Narita International Airport Terminal 1.JPG", by: "名無し野電車区", lic: "CC BY-SA 3.0", cap: "나리타공항 제1터미널" },
       asakusast: { f: "Platform at Asakusa Station on Toei Asakusa Line 20250316 192405.jpg", by: "Epicgenius", lic: "CC BY-SA 4.0", cap: "도영 아사쿠사선 아사쿠사역" },
       ramen: { f: "Yuzu Shoyu Ramen @ Yukiguni @ Geneva (15165069940).jpg", by: "Guilhem Vellut", lic: "CC BY 2.0", cap: "유자 쇼유 라멘 (메뉴 예시)" },
@@ -90,7 +91,7 @@
             title: "게이세이 액세스 특급 → 아사쿠사역 (직통 약 60분)", place: "나리타공항역 → 도영 아사쿠사선 아사쿠사역 A2b 출구(엘리베이터)", q: "浅草駅 A2b",
             by: "액세스 특급 1인 1,380엔 (환승 없음)", fn: 1, memo: "A2b 출구 엘리베이터 이용 → 캐리어 이동 편함." },
           { t: "12:30 ~ 12:45", s: "2026-12-19T12:30:00+09:00", e: "2026-12-19T12:45:00+09:00", h: [12.5, 12.75], cat: "rest", tag: "짐 보관",
-            title: "키타야마 호텔 아사쿠사 프런트에 짐 보관", place: "다이토구 히가시아사쿠사 2-6-2", q: "KITAYAMA HOTEL ASAKUSA",
+            ph: "hotel", title: "키타야마 호텔 아사쿠사 프런트에 짐 보관", place: "다이토구 히가시아사쿠사 2-6-2", q: "KITAYAMA HOTEL ASAKUSA",
             by: "도보", fn: 14, memo: "프런트 운영 09:30~17:30 → 짐 보관 · 체크인 모두 17:30 전에 해야 함." },
           { t: "12:45 ~ 13:30", s: "2026-12-19T12:45:00+09:00", e: "2026-12-19T13:30:00+09:00", h: [12.75, 13.5], cat: "meal", tag: "점심", ph: "ramen",
             title: "[점심] 아사쿠사 라멘 — 카모토네기 또는 요로이야", place: "아사쿠사 일대", q: "鴨to葱 浅草",
@@ -109,7 +110,7 @@
             title: "다이바 → 신바시 → 도영 아사쿠사선 → 아사쿠사 → 도보 7분 → 숙소", place: "아사쿠사역 → 키타야마 호텔", q: "浅草駅",
             by: "15:42 → 16:21 · 39분 · 545엔", fn: 1 },
           { t: "16:30 ~ 17:20", s: "2026-12-19T16:30:00+09:00", e: "2026-12-19T17:20:00+09:00", h: [16.5, 17.33], cat: "rest", tag: "체크인",
-            title: "키타야마 호텔 아사쿠사 체크인 · 짐 풀고 휴식", place: "키타야마 호텔 아사쿠사 (디럭스 아파트)", q: "KITAYAMA HOTEL ASAKUSA",
+            ph: "hotel", title: "키타야마 호텔 아사쿠사 체크인 · 짐 풀고 휴식", place: "키타야마 호텔 아사쿠사 (디럭스 아파트)", q: "KITAYAMA HOTEL ASAKUSA",
             by: "-", fn: 1, memo: "프런트 17:30 마감 전 체크인 필수. 현장 결제 약 77,950원 상당(청소비 · 도시세)." },
           { t: "17:20 ~ 17:58", s: "2026-12-19T17:20:00+09:00", e: "2026-12-19T17:58:00+09:00", h: [17.33, 17.97], cat: "move", tag: "이동 ④",
             title: "아사쿠사 → 다이바 재이동 → 오다이바 해변공원", place: "다이바역 → 도보 5분", q: "お台場海浜公園",

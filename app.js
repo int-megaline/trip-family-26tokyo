@@ -28,8 +28,8 @@
   var imgsrc = function (f, w) { return "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(f) + "?width=" + (w || 800); };
   function photo(key, q, cls) {
     var p = key && T.photos && T.photos[key];
-    if (p) return '<figure class="ph ' + (cls || "") + '"><img loading="lazy" decoding="async" alt="' + esc(p.cap) + '" src="' + imgsrc(p.f) + '" onerror="this.closest(\'figure\').classList.add(\'ph-err\')">' +
-      '<figcaption><span>' + esc(p.cap) + '</span><a href="https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(p.f) + '" target="_blank" rel="noopener">© ' + esc(p.by) + " · " + esc(p.lic) + "</a></figcaption></figure>";
+    if (p) return '<figure class="ph ' + (cls || "") + '"><img loading="lazy" decoding="async" alt="' + esc(p.cap) + '" src="' + (p.src || imgsrc(p.f)) + '" onerror="this.closest(\'figure\').classList.add(\'ph-err\')">' +
+      '<figcaption><span>' + esc(p.cap) + "</span>" + (p.src ? "<em>" + esc(p.by || "가족 제공") + "</em>" : '<a href="https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(p.f) + '" target="_blank" rel="noopener">© ' + esc(p.by) + " · " + esc(p.lic) + "</a>") + "</figcaption></figure>";
     if (q) return '<a class="ph ph-none ' + (cls || "") + '" target="_blank" rel="noopener" href="' + gimg(q) + '">' + ICON.ext + "<span>대표 사진 보기 (이미지 검색)</span></a>";
     return "";
   }
@@ -428,7 +428,7 @@
   function renderHotel() {
     var h = T.hotel;
     $("#hotelPick").innerHTML =
-      '<div class="main"><div class="label">Booked · ' + esc(h.status) + tip("공개 사이트라 일정번호 일부만 표기") + '</div><h3>' + esc(h.name) + fn(1) + '</h3><div class="en">' + esc(h.en) + " · " + esc(h.room) + "</div>" +
+      '<div class="main">' + photo("hotel", null, "hp-ph") + '<div class="label">Booked · ' + esc(h.status) + tip("공개 사이트라 일정번호 일부만 표기") + '</div><h3>' + esc(h.name) + fn(1) + '</h3><div class="en">' + esc(h.en) + " · " + esc(h.room) + "</div>" +
       '<div class="deal"><div><span>요금</span><b>' + esc(h.price) + "</b></div><div><span>입 · 퇴실</span><b>" + esc(h.inout) + "</b></div></div>" +
       '<dl class="kv hk"><div><dt>주소</dt><dd>' + esc(h.addr) + fn(14) + '</dd></div><div><dt>숙박</dt><dd>' + esc(h.nights) + "</dd></div></dl>" +
       '<div class="links"><a class="chip-link" target="_blank" rel="noopener" href="' + gmap(h.q) + '">' + ICON.ext + "구글 지도</a>" +
