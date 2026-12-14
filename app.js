@@ -25,7 +25,11 @@
     ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>'
   };
   var gimg = function (q) { return "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(q); };
+  var imgsrc = function (f, w) { return "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(f) + "?width=" + (w || 800); };
   function photo(key, q, cls) {
+    var p = key && T.photos && T.photos[key];
+    if (p) return '<figure class="ph ' + (cls || "") + '"><img loading="lazy" decoding="async" alt="' + esc(p.cap) + '" src="' + imgsrc(p.f) + '" onerror="this.closest(\'figure\').classList.add(\'ph-err\')">' +
+      '<figcaption><span>' + esc(p.cap) + '</span><a href="https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(p.f) + '" target="_blank" rel="noopener">© ' + esc(p.by) + " · " + esc(p.lic) + "</a></figcaption></figure>";
     if (q) return '<a class="ph ph-none ' + (cls || "") + '" target="_blank" rel="noopener" href="' + gimg(q) + '">' + ICON.ext + "<span>대표 사진 보기 (이미지 검색)</span></a>";
     return "";
   }
@@ -71,7 +75,7 @@
     var kp = [
       { k: "여행 기간", v: T.period.nights, s: "12/19(토) 08:10 출국 ~ 12/22(화) 22:40 귀국" },
       { k: "항공", v: "RS247 · ZE608", s: "인천 T2 → 나리타 T1 / 나리타 T3 → 인천 T1" },
-      { k: "방문 · 쇼핑 일정", v: spotCnt + "곳", s: "아키하바라 · 스기나미 · 나카노 · @cosme · 도쿄타워" },
+      { k: "방문 · 쇼핑 일정", v: spotCnt + "곳", s: "아키하바라 · 스기나미 · 나카노 · @cosme · 시부야 스카이" },
       { k: "숙소", v: "키타야마 아사쿠사", s: "디럭스 아파트 · 3박 · 주방" }
     ];
     $("#kpis").innerHTML = kp.map(function (k) {
@@ -174,7 +178,7 @@
   function renderMap() {
     var by = {}; T.places.forEach(function (p) { by[p.k] = p; });
     var BOX = { lat: [35.615, 35.735], lon: [139.595, 139.835] }, COS = Math.cos(35.68 * Math.PI / 180);
-    var LAB = { hotel: [0, -12, "middle"], senso: [-9, 12, "end"], sumida: [9, 14, "start"], odaiba: [9, 4, "start"], akiba: [-9, 4, "end"], suginami: [0, -12, "middle"], nakano: [0, 18, "middle"], tokyost: [9, 4, "start"], harajuku: [0, 18, "middle"], tower: [9, 4, "start"], ueno: [-9, -6, "end"] };
+    var LAB = { hotel: [0, -12, "middle"], senso: [-9, 12, "end"], divercity: [-9, 10, "end"], odaiba: [9, 4, "start"], akiba: [-9, 4, "end"], suginami: [0, -12, "middle"], nakano: [0, 18, "middle"], tokyost: [9, 4, "start"], harajuku: [9, -4, "start"], miyashita: [-9, 4, "end"], shibuya: [9, 12, "start"], shiba: [9, 4, "start"], ueno: [-9, -6, "end"] };
     var BAY = [[35.615, 139.735], [35.628, 139.745], [35.640, 139.752], [35.650, 139.758], [35.655, 139.766], [35.650, 139.780], [35.645, 139.795], [35.652, 139.812], [35.646, 139.835], [35.615, 139.835]];
     var ISLE = [[35.637, 139.764], [35.634, 139.786], [35.622, 139.792], [35.617, 139.772]];
     var RIVER = [[35.735, 139.805], [35.722, 139.802], [35.712, 139.799], [35.700, 139.795], [35.690, 139.789], [35.676, 139.786], [35.664, 139.776], [35.655, 139.769]];
@@ -221,10 +225,10 @@
 
   /* ---------- 교통: 차트 ---------- */
   function renderCharts() {
-    var mx = 200;
+    var mx = 250;
     $("#kmChart").innerHTML = '<div class="hbars">' + dayTot.map(function (d) {
       return '<div class="hbar ' + DAYCLS[d.id] + '"><span class="lb">' + d.label + " <small>" + esc(d.date) + '</small></span><div class="tr"><div class="fl" style="width:' + (d.min / mx * 100) + '%" title="' + d.n + "구간 · " + hm(d.min) + '"></div></div><span class="vv">' + d.min + "</span></div>";
-    }).join("") + '</div><div class="haxis"><span></span><div class="ticks"><span>0</span><span>40</span><span>80</span><span>120</span><span>160</span><span>200</span></div><span></span></div>';
+    }).join("") + '</div><div class="haxis"><span></span><div class="ticks"><span>0</span><span>50</span><span>100</span><span>150</span><span>200</span><span>250</span></div><span></span></div>';
 
     /* 일자별 시간 배분 (구분별 누적 막대) */
     var full = 0; dayTot.forEach(function (d) { var t = 0; Object.keys(d.alloc).forEach(function (c) { t += d.alloc[c]; }); full = Math.max(full, t); });
@@ -254,7 +258,8 @@
     $("#driveNotes").innerHTML = [
       "가온 · 라온은 일본 철도 기준 12세 이상 → 4인 모두 성인 요금 적용",
       "Day 2는 비 예보(84%)에 맞춰 역 직결 · 실내 상점가 위주 · 도보 구간은 버스로 대체",
-      "Day 1 원안의 11:30 점심은 열차 도착(12:30경)과 겹침 → 짐 보관 후 12:50 점심으로 조정",
+      "Day 1 개정안의 11:40 점심 · 12:40 오다이바 출발은 열차 도착(12:30경)과 겹침 → 점심 12:45 · 오다이바 13:35 출발로 조정 (다이버시티 135분 → 80분)",
+      "Day 3 하라주쿠 → 미야시타 파크 → 시부야 스크램블 스퀘어는 도보 연결 (13분 + 7분)",
       "스카이라이너는 전석 지정 → 12/22 16:00 전후 열차 사전 예매 권장",
       "소요 시간은 일정표 기준 추정치 — 당일 구글 지도 · 역 안내로 재확인"
     ].map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("");
@@ -439,7 +444,7 @@
   /* ---------- Food ---------- */
   function renderFood() {
     $("#foodGrid").innerHTML = T.foods.map(function (f) {
-      return '<article class="card food' + (f.star ? " star" : "") + '"><div class="fd-d">' + esc(f.d) + "</div>" +
+      return '<article class="card food' + (f.star ? " star" : "") + '">' + photo(f.ph, null, "fd-ph") + '<div class="fd-d">' + esc(f.d) + "</div>" +
         "<h4>" + esc(f.name) + fn(f.fn) + "<small>" + esc(f.area) + "</small></h4>" +
         '<dl class="kv"><div><dt>메뉴</dt><dd>' + esc(f.menu) + "</dd></div><div><dt>가격</dt><dd>" + esc(f.price) + "</dd></div><div><dt>메모</dt><dd>" + esc(f.note) + "</dd></div></dl>" +
         '<div class="links"><a class="chip-link" target="_blank" rel="noopener" href="' + gmap(f.q) + '">' + ICON.ext + "구글 지도</a>" +
@@ -455,12 +460,12 @@
     var rows = T.fees.map(function (f) {
       var v = f.adult == null ? "현장 확인" : f.adult === 0 ? "무료" : yen(f.adult);
       var t = f.adult == null ? "–" : f.adult === 0 ? "0엔" : yen(f.adult * 4);
-      if (f.adult) sum += f.adult * 4;
+      if (f.adult && !f.opt) sum += f.adult * 4;
       return '<div class="fee-row' + (f.opt ? " opt" : "") + '"><span>' + esc(f.n) + fn(f.fn) + '</span><span class="num">' + v + '</span><b class="num">' + t + "</b></div>";
     }).join("");
     $("#feeCard").innerHTML =
       '<div class="fee-row hd"><span>항목</span><span>1인</span><span>4인</span></div>' + rows +
-      '<div class="fee-row tot"><span>합계 (현장 확인 항목 제외)</span><span></span><b class="num">' + yen(sum) + "</b></div>" +
+      '<div class="fee-row tot"><span>합계 (선택 · 현장 확인 항목 제외)</span><span></span><b class="num">' + yen(sum) + "</b></div>" +
       '<p class="small muted">가온 · 라온 모두 12세 이상 → 일본 철도 성인 요금 기준. 스카이라이너 요금은 게이세이 공식 표기 기준' + fn(11) + " · 탑승 전 재확인.</p>";
   }
 
