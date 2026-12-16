@@ -169,3 +169,13 @@
 .likes { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 .gmap-wrap .gmap-open { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 5px 10px; }
 .gmap-wrap .gmap-open svg { width: 13px; height: 13px; flex: none; }
+
+/* ---------- R5: 플로팅 툴팁 (화면 밖으로 안 나가게 JS 위치 계산) ---------- */
+.tip::after, .dchip::after { display: none !important; }
+.ftip { position: fixed; z-index: 200; left: 0; top: 0; width: max-content; background: var(--ink); color: var(--ink-on);
+  font-family: var(--font); font-size: 12.5px; line-height: 1.55; padding: 8px 11px; border-radius: 8px; white-space: normal; word-break: keep-all; overflow-wrap: anywhere;
+  box-shadow: 0 6px 18px rgba(0,0,0,.22); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .12s; }
+.ftip.on { opacity: 1; visibility: visible; }
+.ev-desc { margin: 0 0 4px; font-size: 13px; line-height: 1.6; color: var(--fg); }
+.mart .mt-ph { margin: -14px -16px 8px; border-radius: 0; }
+.mart .mt-ph img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }

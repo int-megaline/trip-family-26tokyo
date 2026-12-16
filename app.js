@@ -65,16 +65,26 @@
   var totMin = dayTot.reduce(function (a, d) { return a + d.min; }, 0);
   var spotCnt = T.days.reduce(function (a, d) { return a + d.items.filter(function (i) { return i.cat === "tour" || i.cat === "shop" || i.cat === "event"; }).length; }, 0);
 
-  /* 툴팁이 화면 밖으로 나가지 않게 좌 · 우 기준 전환 */
-  function edgeTip(e) {
-    var t = e.target && e.target.closest && e.target.closest(".dchip, .tip"); if (!t) return;
-    var r = t.getBoundingClientRect(), vw = window.innerWidth, w = Math.min(280, vw * 0.78);
-    t.classList.remove("tr", "tl");
-    if (t.classList.contains("dchip")) { if (r.left + w > vw - 8) t.classList.add("tr"); }
-    else if (r.left + r.width / 2 + w / 2 > vw - 8) t.classList.add("tr");
-    else if (r.left + r.width / 2 - w / 2 < 8) t.classList.add("tl");
+  /* 툴팁: 화면 안에 들어오도록 위치를 계산하는 플로팅 박스 (모바일 탭 · PC 호버 · 키보드 포커스) */
+  var tipEl = null, tipFor = null;
+  function hideTip() { if (tipEl) tipEl.classList.remove("on"); tipFor = null; }
+  function showTip(t) {
+    var txt = t.getAttribute("data-tip"); if (!txt) return;
+    if (!tipEl) { tipEl = document.createElement("div"); tipEl.className = "ftip"; tipEl.setAttribute("role", "tooltip"); document.body.appendChild(tipEl); }
+    tipEl.textContent = txt; tipEl.classList.add("on"); tipFor = t;
+    var vw = document.documentElement.clientWidth, pad = 8;
+    tipEl.style.maxWidth = Math.min(300, vw - pad * 2) + "px";
+    tipEl.style.left = "0px"; tipEl.style.top = "0px";
+    var r = t.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+    var x = r.left + r.width / 2 - w / 2; x = Math.max(pad, Math.min(x, vw - w - pad));
+    var y = r.top - h - 8; if (y < pad) y = r.bottom + 8;
+    tipEl.style.left = x + "px"; tipEl.style.top = y + "px";
   }
-  document.addEventListener("mouseover", edgeTip); document.addEventListener("focusin", edgeTip);
+  var touchUI = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0);
+  document.addEventListener("mouseover", function (e) { if (touchUI) return; var t = e.target.closest && e.target.closest("[data-tip]"); if (t) showTip(t); else if (tipFor) hideTip(); });
+  document.addEventListener("click", function (e) { var t = e.target.closest && e.target.closest("[data-tip]"); if (t) { if (tipFor === t && tipEl && tipEl.classList.contains("on")) hideTip(); else showTip(t); } else hideTip(); }, true);
+  document.addEventListener("keyup", function (e) { if (e.key === "Tab") { var t = document.activeElement && document.activeElement.closest && document.activeElement.closest("[data-tip]"); if (t) showTip(t); else hideTip(); } if (e.key === "Escape") hideTip(); });
+  window.addEventListener("scroll", hideTip, { passive: true }); window.addEventListener("resize", hideTip);
 
   /* ---------- Hero ---------- */
   function renderHero() {
@@ -292,8 +302,8 @@
 
   /* 장소 정보: 기본 정보(base)는 바로 보이고, 상세(info)는 툴팁 칩으로 */
   function infoBox(it) {
-    if (!it.base && !it.info) return "";
-    var h = '<div class="ev-info"><div class="ev-info-hd">장소 정보' + fn(it.fnBase || it.fn) + "</div>";
+    if (!it.base && !it.info && !it.desc) return "";
+    var h = '<div class="ev-info"><div class="ev-info-hd">장소 정보' + fn(it.fnBase || it.fn) + (it.desc ? fn(30) : "") + "</div>" + (it.desc ? '<p class="ev-desc">' + esc(it.desc) + "</p>" : "");
     if (it.base) h += '<dl class="ev-base">' + it.base.map(function (r) {
       return "<div><dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + (r[2] ? tip(r[2]) : "") + "</dd></div>";
     }).join("") + "</dl>";
@@ -474,7 +484,7 @@
       '<ul class="reasons">' + h.rules.map(function (r) { return '<li class="' + (r.warn ? "warn" : "") + '"><b>' + esc(r.k) + "</b><span>" + esc(r.v) + "</span></li>"; }).join("") + "</ul>";
     $("#hotelFac").innerHTML = h.facilities.map(function (f) { return '<span class="fact">' + esc(f) + "</span>"; }).join("") + fn(14);
     $("#marts").innerHTML = h.marts.map(function (m) {
-      return '<article class="card mart' + (m.star ? " star" : "") + '"><div class="mt-hd"><b>' + esc(m.n) + fn(1) + '</b><span class="mt-h">' + esc(m.h) + "</span></div><p>" + esc(m.t) + "</p>" +
+      return '<article class="card mart' + (m.star ? " star" : "") + '">' + (m.ph ? photo(m.ph, null, "mt-ph") : "") + '<div class="mt-hd"><b>' + esc(m.n) + fn(1) + '</b><span class="mt-h">' + esc(m.h) + "</span></div><p>" + esc(m.t) + "</p>" +
         '<div class="links"><a class="chip-link" target="_blank" rel="noopener" href="' + gmap(m.q) + '">' + ICON.ext + "구글 지도</a></div></article>";
     }).join("");
   }
