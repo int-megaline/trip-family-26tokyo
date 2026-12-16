@@ -167,3 +167,5 @@
 .tip.tr::after { left: auto; right: -6px; transform: none; }
 .tip.tl::after { left: -6px; transform: none; }
 .likes { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.gmap-wrap .gmap-open { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 5px 10px; }
+.gmap-wrap .gmap-open svg { width: 13px; height: 13px; flex: none; }
