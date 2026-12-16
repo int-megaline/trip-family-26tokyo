@@ -65,6 +65,17 @@
   var totMin = dayTot.reduce(function (a, d) { return a + d.min; }, 0);
   var spotCnt = T.days.reduce(function (a, d) { return a + d.items.filter(function (i) { return i.cat === "tour" || i.cat === "shop" || i.cat === "event"; }).length; }, 0);
 
+  /* 툴팁이 화면 밖으로 나가지 않게 좌 · 우 기준 전환 */
+  function edgeTip(e) {
+    var t = e.target && e.target.closest && e.target.closest(".dchip, .tip"); if (!t) return;
+    var r = t.getBoundingClientRect(), vw = window.innerWidth, w = Math.min(280, vw * 0.78);
+    t.classList.remove("tr", "tl");
+    if (t.classList.contains("dchip")) { if (r.left + w > vw - 8) t.classList.add("tr"); }
+    else if (r.left + r.width / 2 + w / 2 > vw - 8) t.classList.add("tr");
+    else if (r.left + r.width / 2 - w / 2 < 8) t.classList.add("tl");
+  }
+  document.addEventListener("mouseover", edgeTip); document.addEventListener("focusin", edgeTip);
+
   /* ---------- Hero ---------- */
   function renderHero() {
     $("#heroTitle").textContent = T.title;
@@ -173,40 +184,43 @@
     }).join("");
   }
 
-  /* ---------- 교통: 동선 개략도 (도쿄 도심) ---------- */
+  /* ---------- 교통: 동선도 (구글 지도 배경 + 경로 오버레이) ----------
+     구글 지도 임베드(중심 · 줌 고정)를 배경으로 깔고, 같은 웹 메르카토르 투영으로 경로를 SVG로 겹쳐 그림.
+     지도를 끌면 경로와 어긋나므로 배경 지도는 조작 잠금 → '구글 지도에서 열기'로 큰 지도 이동 */
   var curMap = "all";
   function renderMap() {
     var by = {}; T.places.forEach(function (p) { by[p.k] = p; });
-    var BOX = { lat: [35.615, 35.735], lon: [139.595, 139.835] }, COS = Math.cos(35.68 * Math.PI / 180);
-    var LAB = { hotel: [0, -12, "middle"], senso: [-9, 12, "end"], divercity: [-9, 10, "end"], odaiba: [9, 4, "start"], akiba: [-9, 4, "end"], suginami: [0, -12, "middle"], nakano: [0, 18, "middle"], tokyost: [9, 4, "start"], harajuku: [9, -4, "start"], miyashita: [-9, 4, "end"], shibuya: [9, 12, "start"], shiba: [9, 4, "start"], ueno: [-9, -6, "end"] };
-    var BAY = [[35.615, 139.735], [35.628, 139.745], [35.640, 139.752], [35.650, 139.758], [35.655, 139.766], [35.650, 139.780], [35.645, 139.795], [35.652, 139.812], [35.646, 139.835], [35.615, 139.835]];
-    var ISLE = [[35.637, 139.764], [35.634, 139.786], [35.622, 139.792], [35.617, 139.772]];
-    var RIVER = [[35.735, 139.805], [35.722, 139.802], [35.712, 139.799], [35.700, 139.795], [35.690, 139.789], [35.676, 139.786], [35.664, 139.776], [35.655, 139.769]];
-    var box = $("#routeMap");
+    var CEN = { lat: 35.676, lon: 139.7175 };
+    var LAB = { hotel: [0, -12, "middle"], senso: [-9, 12, "end"], divercity: [-9, 12, "end"], odaiba: [9, 4, "start"], akiba: [-9, 4, "end"], suginami: [0, -12, "middle"], nakano: [0, 18, "middle"], tokyost: [9, 4, "start"], harajuku: [-9, -4, "end"], miyashita: [-9, 8, "end"], shibuya: [9, 14, "start"], shiba: [9, 4, "start"], ueno: [-9, -6, "end"], ginza: [9, 12, "start"] };
+    var proj = function (lat, lon, z) {
+      var sc = 256 * Math.pow(2, z), sn = Math.sin(lat * Math.PI / 180);
+      return [(lon + 180) / 360 * sc, (0.5 - Math.log((1 + sn) / (1 - sn)) / (4 * Math.PI)) * sc];
+    };
+    var box = $("#routeMap"), curZ = null, frame, svgBox;
+    box.innerHTML = '<iframe class="gmap" title="도쿄 구글 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade" tabindex="-1" aria-hidden="true"></iframe><div class="gmap-ov"></div>' +
+      '<a class="gmap-open chip-link" target="_blank" rel="noopener" href="https://www.google.com/maps/@' + CEN.lat + "," + CEN.lon + ',12z">' + ICON.ext + "구글 지도에서 열기</a>";
+    frame = $(".gmap", box); svgBox = $(".gmap-ov", box);
     var draw = function () {
-      var W = box.clientWidth || 340, H = Math.round(Math.max(260, Math.min(460, W * 0.62)));
+      var W = box.clientWidth || 340, z = W >= 720 ? 12 : 11;
+      var H = z === 12 ? 480 : Math.round(Math.max(280, Math.min(360, W * 0.8)));
       box.style.height = H + "px";
-      var pad = 26, sx = (BOX.lon[1] - BOX.lon[0]) * COS, sy = BOX.lat[1] - BOX.lat[0];
-      var k = Math.min((W - pad * 2) / sx, (H - pad * 2) / sy);
-      var ox = (W - sx * k) / 2, oy = (H - sy * k) / 2;
-      var px = function (lat, lon) { return [ox + (lon - BOX.lon[0]) * COS * k, oy + (BOX.lat[1] - lat) * k]; };
-      var path = function (r, close) { return r.map(function (q, i) { var c = px(q[0], q[1]); return (i ? "L" : "M") + c[0].toFixed(1) + " " + c[1].toFixed(1); }).join("") + (close ? "Z" : ""); };
-      var s = '<svg viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="일자별 동선 개략도">';
-      s += '<rect class="land-bg" width="' + W + '" height="' + H + '"/>';
-      s += '<path class="sea" d="' + path(BAY, true) + '"/><path class="land" d="' + path(ISLE, true) + '"/>';
-      s += '<path class="river" d="' + path(RIVER, false) + '"/>';
-      var bt = px(35.638, 139.79); s += '<text class="sea-t" x="' + bt[0] + '" y="' + bt[1] + '">도쿄만</text>';
-      var nr = px(35.619, 139.835); s += '<text class="gt" x="' + (nr[0] - 6) + '" y="' + nr[1] + '" text-anchor="end">나리타공항 →</text>';
+      if (z !== curZ) { curZ = z; frame.src = "https://maps.google.com/maps?ll=" + CEN.lat + "," + CEN.lon + "&z=" + z + "&t=m&hl=ko&output=embed"; }
+      var c0 = proj(CEN.lat, CEN.lon, z);
+      var px = function (lat, lon) { var p = proj(lat, lon, z); return [W / 2 + p[0] - c0[0], H / 2 + p[1] - c0[1]]; };
+      var s = '<svg viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="일자별 동선 (구글 지도 배경)">';
       ["d1", "d2", "d3", "d4"].forEach(function (d) {
         var pts = T.routes[d].map(function (kk) { var p = by[kk]; return px(p.lat, p.lon).map(function (v) { return v.toFixed(1); }).join(","); });
-        s += '<polyline class="rt ' + DAYCLS[d] + (curMap === d || curMap === "all" ? "" : " dim") + '" points="' + pts.join(" ") + '"/>';
+        var on = curMap === d || curMap === "all";
+        s += '<polyline class="rt-halo' + (on ? "" : " dim") + '" points="' + pts.join(" ") + '"/>';
+        s += '<polyline class="rt ' + DAYCLS[d] + (on ? "" : " dim") + '" points="' + pts.join(" ") + '"/>';
       });
       T.places.forEach(function (p) {
         var c = px(p.lat, p.lon), on = curMap === "all" || p.d.indexOf(curMap) > -1, L = LAB[p.k] || [9, 4, "start"];
-        s += '<g class="pt' + (on ? "" : " dim") + (p.k === "hotel" ? " home" : "") + '"><circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + (p.k === "hotel" ? 6 : 4.5) + '"/>' +
-          '<text x="' + (c[0] + L[0]) + '" y="' + (c[1] + L[1]) + '" text-anchor="' + L[2] + '">' + esc(p.n) + "</text></g>";
+        if (c[0] < -20 || c[0] > W + 20) return;
+        s += '<g class="pt' + (on ? "" : " dim") + (p.k === "hotel" ? " home" : "") + '"><circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="' + (p.k === "hotel" ? 6.5 : 5) + '"/>' +
+          '<text x="' + (c[0] + L[0]).toFixed(1) + '" y="' + (c[1] + L[1]).toFixed(1) + '" text-anchor="' + L[2] + '">' + esc(p.n) + "</text></g>";
       });
-      box.innerHTML = s + "</svg>";
+      svgBox.innerHTML = s + "</svg>";
     };
     draw();
     if (window.ResizeObserver) new ResizeObserver(draw).observe(box); else window.addEventListener("resize", draw);
@@ -219,8 +233,19 @@
       var b = e.target.closest("[data-map]"); if (!b) return;
       curMap = b.getAttribute("data-map");
       $$(".lg-btn", lg).forEach(function (x) { x.classList.toggle("on", x === b); });
-      draw();
+      draw(); renderDayRoutes();
     });
+    renderDayRoutes();
+  }
+  /* 일자별 구글 지도 경로 링크 (여러 지점 경유) */
+  function renderDayRoutes() {
+    var by = {}; T.places.forEach(function (p) { by[p.k] = p; });
+    var el = $("#dayRoutes"); if (!el) return;
+    el.innerHTML = ["d1", "d2", "d3", "d4"].filter(function (d) { return curMap === "all" || curMap === d; }).map(function (d) {
+      var r = T.routes[d], url = "https://www.google.com/maps/dir/" + r.map(function (k) { return by[k].lat + "," + by[k].lon; }).join("/");
+      var dd = T.days.filter(function (x) { return x.id === d; })[0];
+      return '<a class="chip-link ' + DAYCLS[d] + '" target="_blank" rel="noopener" href="' + url + '">' + ICON.ext + dd.label + " 경로 · 구글 지도</a>";
+    }).join("");
   }
 
   /* ---------- 교통: 차트 ---------- */
@@ -263,6 +288,19 @@
       "스카이라이너는 전석 지정 → 12/22 16:00 전후 열차 사전 예매 권장",
       "소요 시간은 일정표 기준 추정치 — 당일 구글 지도 · 역 안내로 재확인"
     ].map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("");
+  }
+
+  /* 장소 정보: 기본 정보(base)는 바로 보이고, 상세(info)는 툴팁 칩으로 */
+  function infoBox(it) {
+    if (!it.base && !it.info) return "";
+    var h = '<div class="ev-info"><div class="ev-info-hd">장소 정보' + fn(it.fnBase || it.fn) + "</div>";
+    if (it.base) h += '<dl class="ev-base">' + it.base.map(function (r) {
+      return "<div><dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + (r[2] ? tip(r[2]) : "") + "</dd></div>";
+    }).join("") + "</dl>";
+    if (it.info) h += '<div class="ev-more"><span class="ev-more-l">상세</span>' + it.info.map(function (r) {
+      return '<span class="dchip" tabindex="0" data-tip="' + esc(r[1]) + '">' + esc(r[0]) + "<i>i</i></span>";
+    }).join("") + "</div>";
+    return h + "</div>";
   }
 
   /* ---------- Schedule ---------- */
@@ -353,7 +391,7 @@
         '<div class="ev-body">' + photo(it.ph, it.phq, "ev-ph") + '<h3>' + esc(it.title) + fn(it.info ? 0 : it.fn) + "</h3>" +
           '<div class="ev-meta"><span>' + ICON.pin + esc(it.place) + "</span>" +
           (it.by && it.by !== "-" ? "<span>" + ICON.car + esc(it.by) + "</span>" : "") + "</div>" +
-          (it.info ? '<div class="ev-info"><div class="ev-info-hd">장소 정보' + fn(it.fn) + "</div><dl>" + it.info.map(function (r) { return "<div><dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>"; }).join("") + "</dl></div>" : "") +
+          infoBox(it) +
           placeLinks(it) +
           (it.memo ? '<details class="memo"><summary>메모 · 팁</summary><p>' + esc(it.memo) + "</p></details>" : "") +
         "</div></li>";
@@ -598,7 +636,7 @@
     }).join("");
     cards += '<div class="card warn-card"><span class="k">일본 긴급</span><span class="tel">110 · 119</span><span class="small">110 경찰 (사고 · 도난) · 119 구급 · 소방 — 무료 · 24시간. 통화 시 현재 위치(역 · 건물명) 먼저 전달</span></div>';
     $("#emg").innerHTML = cards;
-    $("#footnotes").innerHTML = "<ol>" + T.sources.map(function (s) {
+    $("#footnotes").innerHTML = "<ol>" + T.sources.slice().sort(function (x, y) { return x.n - y.n; }).map(function (s) {
       return '<li id="fn' + s.n + '">' + esc(s.t) + ' — <a href="' + esc(s.u) + '" target="_blank" rel="noopener">' + esc(s.u) + "</a></li>";
     }).join("") + "</ol>";
     $("#rev").textContent = "Rev. " + T.revision + " · 기준일 " + T.updated;

@@ -123,3 +123,47 @@
 .hotel-pick .hp-ph { margin: 0 0 12px; border-radius: 10px; overflow: hidden; }
 .hotel-pick .hp-ph img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
 .ph figcaption em { font-style: normal; color: var(--fg-3); font-size: 11px; }
+
+/* ---------- R4: 구글 지도 배경 동선도 ---------- */
+.route-grid { grid-template-columns: minmax(0, 1fr); }
+.charts-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 860px) { .charts-col { grid-template-columns: 1fr; } }
+.gmap-wrap { margin: 0 12px; border-radius: 10px; overflow: hidden; background: var(--surface-2); border: 1px solid var(--line); }
+.gmap-wrap .gmap { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+.gmap-wrap .gmap-ov { position: absolute; inset: 0; pointer-events: none; }
+.gmap-wrap .gmap-open { position: absolute; top: 10px; right: 10px; z-index: 2; background: var(--surface); box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+:root[data-theme="dark"] .gmap-wrap .gmap { filter: invert(.9) hue-rotate(180deg) saturate(.7) brightness(.95); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .gmap-wrap .gmap { filter: invert(.9) hue-rotate(180deg) saturate(.7) brightness(.95); } }
+.gmap-wrap .rt-halo { fill: none; stroke: #fff; stroke-width: 9; stroke-linejoin: round; stroke-linecap: round; opacity: .75; }
+.gmap-wrap .rt { stroke-width: 5; opacity: 1; }
+.gmap-wrap .rt.dc1 { stroke: #4a86c8; }
+.gmap-wrap .rt.dc2 { stroke: #3e9c6c; stroke-dasharray: 1 0; }
+.gmap-wrap .rt.dc3 { stroke: #2b9a9e; stroke-dasharray: 9 6; }
+.gmap-wrap .rt.dc4 { stroke: #6a7fb8; stroke-dasharray: 3 6; }
+.gmap-wrap .rt-halo.dim, .gmap-wrap .rt.dim, .gmap-wrap .pt.dim { opacity: .12; }
+.gmap-wrap .pt circle { fill: #fff; stroke: #1b1d21; stroke-width: 2.5; }
+.gmap-wrap .pt.home circle { fill: #1b1d21; }
+.gmap-wrap .pt text { fill: #1b1d21; font-size: 12px; font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 3.5px; stroke-linejoin: round; }
+.day-routes { padding: 10px 12px 0; }
+.day-routes .chip-link { border-left: 4px solid var(--c); }
+
+/* ---------- R4: 장소 정보 (기본 + 상세 툴팁) ---------- */
+.ev-base > div { grid-template-columns: 52px minmax(0, 1fr) !important; }
+.ev-base dd { color: var(--fg); }
+.ev-base dd .tip { margin-left: 5px; vertical-align: -2px; }
+.ev-more { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 6px; border-top: 1px dashed var(--line); }
+.ev-more-l { font-size: 11px; font-weight: 700; color: var(--fg-3); margin-right: 2px; }
+.dchip { position: relative; display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 12px; color: var(--fg-2); cursor: help; }
+.dchip i { display: inline-grid; place-items: center; width: 13px; height: 13px; border-radius: 50%; border: 1px solid var(--fg-3); font-size: 9px; font-style: normal; font-weight: 700; font-family: var(--mono); color: var(--fg-3); }
+.dchip:hover, .dchip:focus { border-color: var(--fg-2); color: var(--fg); outline: none; }
+.dchip::after {
+  content: attr(data-tip); position: absolute; bottom: calc(100% + 8px); left: 0;
+  width: max-content; max-width: min(280px, 78vw); background: var(--ink); color: var(--ink-on); font-family: var(--font);
+  font-size: 12px; font-weight: 400; line-height: 1.55; padding: 8px 10px; border-radius: 8px; white-space: normal; text-align: left;
+  opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 30; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+}
+.dchip.tr::after { left: auto; right: 0; }
+.dchip:hover::after, .dchip:focus::after { opacity: 1; }
+.tip.tr::after { left: auto; right: -6px; transform: none; }
+.tip.tl::after { left: -6px; transform: none; }
+.likes { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }

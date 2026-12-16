@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css?v=1">
 <link rel="stylesheet" href="family.css?v=1">
-<link rel="stylesheet" href="tokyo.css?v=4">
+<link rel="stylesheet" href="tokyo.css?v=5">
 </head>
 <body>
 <header class="top">
@@ -128,7 +128,7 @@
     <div class="sec-head"><div><span class="eyebrow">Transport</span><h2 id="h-route">항공 · 동선 · 대중교통</h2></div><p>4인 · 지하철 · JR · 공항철도 · 소요시간은 추정치</p></div>
     <div class="passes" id="flights"></div>
     <div class="route-grid" style="margin-top:12px">
-      <div class="card map-card"><div class="card-hd"><b>도쿄 도심 동선 개략도</b><div class="legend" id="mapLegend"></div></div><div class="map-wrap" id="routeMap"></div><p class="cap">개략 좌표 · 직선 연결로 실제 노선 경로 아님 · 해안선 단순화 · 나리타공항은 지도 범위 밖(동쪽 약 60km)</p></div>
+      <div class="card map-card"><div class="card-hd"><b>도쿄 도심 동선도</b><div class="legend" id="mapLegend"></div></div><div class="map-wrap gmap-wrap" id="routeMap"></div><div class="links day-routes" id="dayRoutes"></div><p class="cap">배경 © Google 지도 · 경로는 방문지 직선 연결(실제 노선 아님) · 나리타공항은 지도 범위 밖(동쪽 약 60km)</p></div>
       <div class="charts-col">
         <div class="card chart-card"><div class="card-hd"><b>일별 지상 이동시간</b><span class="muted small">단위 분 · 항공 제외</span></div><div id="kmChart"></div></div>
         <div class="card chart-card"><div class="card-hd"><b>일별 시간 배분</b><span class="muted small">일정 구분별 누적 · 단위 h</span></div><div id="hrChart"></div></div>
@@ -201,7 +201,7 @@
   <div class="foot"><span id="rev"></span> · 가족 공유용<br><small id="diag" class="diag"></small></div>
 </main>
 <script src="sync-config.js?v=1"></script>
-<script src="data.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="data.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
