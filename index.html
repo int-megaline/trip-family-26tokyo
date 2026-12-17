@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css?v=1">
 <link rel="stylesheet" href="family.css?v=1">
-<link rel="stylesheet" href="tokyo.css?v=10">
+<link rel="stylesheet" href="tokyo.css?v=11">
 </head>
 <body>
 <header class="top">
@@ -34,6 +34,9 @@
     </nav>
     <button class="theme-btn install-btn" id="installBtn" type="button" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>앱 설치</span>
+    </button>
+    <button class="theme-btn edit-btn" id="editBtn" type="button" aria-label="일정 편집" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg><span>편집</span>
     </button>
     <button class="theme-btn" id="themeBtn" type="button" aria-label="테마 전환">테마</button>
     <button class="menu-btn" id="menuBtn" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="drawer">
@@ -151,6 +154,7 @@
       </aside>
       <div class="sch-main">
         <div class="card gantt" id="gantt"></div>
+        <div class="card edit-bar" id="editBar" hidden></div>
         <ol class="timeline" id="timeline" aria-live="polite"></ol>
       </div>
     </div>
@@ -210,7 +214,7 @@
   <div class="foot"><span id="rev"></span> · 가족 공유용<br><small id="diag" class="diag"></small></div>
 </main>
 <script src="sync-config.js?v=1"></script>
-<script src="data.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="data.js?v=11"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

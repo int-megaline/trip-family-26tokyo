@@ -11,6 +11,19 @@
     del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
   };
   var P = "tk26-";
+  /* ---------- 일정 편집 (Firebase 저장분 덮어쓰기) ----------
+     data.js 는 기본값 · 편집자가 저장한 일자별 일정(tk26_trip_edits/d1~d4)이 있으면 그것으로 교체 */
+  var DEF = JSON.parse(JSON.stringify(window.TRIP.days.map(function (d) { return d.items; })));
+  var EDK = "tk26-edits";
+  var edCache = (function () { try { return JSON.parse(localStorage.getItem(EDK) || "{}") || {}; } catch (e) { return {}; } })();
+  function applyEdits() {
+    window.TRIP.days.forEach(function (d, i) {
+      var e = edCache[d.id];
+      d.items = e && e.items ? JSON.parse(JSON.stringify(e.items)) : JSON.parse(JSON.stringify(DEF[i]));
+      d.edited = !!(e && e.items);
+    });
+  }
+  applyEdits();
   var fn = function (n) { return n ? '<sup class="fn"><a href="#fn' + n + '" data-jump="fn' + n + '">[' + n + "]</a></sup>" : ""; };
   var gmap = function (q) { return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q); };
   var groute = function (a, b) { return "https://www.google.com/maps/dir/?api=1&travelmode=transit&origin=" + encodeURIComponent(a) + "&destination=" + encodeURIComponent(b); };
@@ -404,9 +417,11 @@
           infoBox(it) +
           placeLinks(it) +
           (it.memo ? '<details class="memo"><summary>메모 · 팁</summary><p>' + esc(it.memo) + "</p></details>" : "") +
+          (it.ed ? '<span class="ed-badge">수정됨' + (it.edBy ? " · " + esc(it.edBy) : "") + "</span>" : "") +
+          (Edit.on() ? '<div class="ev-edit"><button class="btn" type="button" data-ed="' + i + '">수정</button><button class="btn" type="button" data-del="' + i + '">삭제</button></div>' : "") +
         "</div></li>";
     }).join("");
-    markNow();
+    markNow(); Edit.bar(day);
   }
   function markNow() {
     var now = Date.now();
@@ -592,6 +607,7 @@
   /* ---------- 공유 메모 (서버 저장 · 실시간 동기화) ----------
      sync-config.js 의 window.FAM_SYNC 에 Firebase 설정이 있으면 Firestore 에 저장,
      없으면 이 기기에만 임시 저장 (서버 연결 후 자동 업로드) */
+  var fbApp = null;
   var Memo = (function () {
     var LK = P + "memos", cache = {}, db = null, col = null, mode = "local", listeners = [], readyFns = [], firstSnap = false;
     try { cache = JSON.parse(store.get(LK) || "{}") || {}; } catch (e) { cache = {}; }
@@ -606,12 +622,16 @@
       load(V + "firebase-app-compat.js").then(function () { return load(V + "firebase-firestore-compat.js"); }).then(function () {
         return S.anonymousAuth ? load(V + "firebase-auth-compat.js") : null;
       }).then(function () {
-        var app = firebase.initializeApp(S.firebase, "fam80");
+        var app = firebase.initializeApp(S.firebase, "fam80"); fbApp = app;
         db = app.firestore();
         try { db.enablePersistence({ synchronizeTabs: true }).catch(function () {}); } catch (e) {}
-        var ready = S.anonymousAuth ? app.auth().signInAnonymously() : Promise.resolve();
+        var cu = app.auth ? app.auth().currentUser : null;
+        var ready = !S.anonymousAuth ? Promise.resolve() : new Promise(function (ok) {
+          var un = app.auth().onAuthStateChanged(function (u) { un(); ok(u ? u : app.auth().signInAnonymously()); });
+        });
         return ready.then(function () {
           col = db.collection(S.collection || "fam80_trip_memos");
+          Edit.attach(app, db);
           col.onSnapshot(function (snap) {
             snap.docChanges().forEach(function (ch) {
               var v = ch.doc.data() || {};
@@ -833,6 +853,162 @@
     net();
   }
 
+  /* ---------- 편집 모드 (로그인한 편집자만 · Firestore tk26_trip_edits) ---------- */
+  var Edit = (function () {
+    var app = null, col = null, user = null, editing = false, cur = null;
+    var DATES = { d1: "2026-12-19", d2: "2026-12-20", d3: "2026-12-21", d4: "2026-12-22" };
+    var save = function () { try { localStorage.setItem(EDK, JSON.stringify(edCache)); } catch (e) {} };
+    var isEditor = function () { return !!(user && !user.isAnonymous); };
+    var pad = function (n) { return ("0" + n).slice(-2); };
+    var hhmm = function (iso) { return iso ? iso.slice(11, 16) : ""; };
+    var dayOf = function (id) { return T.days.filter(function (d) { return d.id === id; })[0]; };
+    function refresh() {
+      applyEdits(); renderDay(); renderNow();
+      try { renderCharts(); } catch (e) {}
+    }
+    function attach(a, db) {
+      app = a; col = db.collection("tk26_trip_edits");
+      a.auth().onAuthStateChanged(function (u) { user = u; if (!isEditor() && editing) setEditing(false); paintBtn(); });
+      col.onSnapshot(function (snap) {
+        var changed = false;
+        snap.docChanges().forEach(function (ch) {
+          var id = ch.doc.id; if (!DATES[id]) return;
+          if (ch.type === "removed") { if (edCache[id]) { delete edCache[id]; changed = true; } return; }
+          var v = ch.doc.data() || {}, items = null;
+          try { items = JSON.parse(v.json || "null"); } catch (e) {}
+          if (!items) return;
+          var old = edCache[id];
+          if (!old || old.at !== v.at) { edCache[id] = { items: items, at: v.at || 0, by: v.by || "" }; changed = true; }
+        });
+        if (changed) { save(); refresh(); if (!editing) toast("일정이 업데이트됨"); }
+      }, function () {});
+      paintBtn();
+    }
+    function paintBtn() {
+      var b = $("#editBtn"); if (!b) return;
+      b.classList.toggle("on", editing);
+      b.querySelector("span").textContent = editing ? "편집 중" : "편집";
+      b.hidden = false;
+    }
+    function setEditing(v) { editing = v; document.body.classList.toggle("editing", v); paintBtn(); renderDay(); }
+    function bar(day) {
+      var el = $("#editBar"); if (!el) return;
+      if (!editing) { el.hidden = true; el.innerHTML = ""; return; }
+      var e = edCache[day.id];
+      el.hidden = false;
+      el.innerHTML = '<div class="eb-l"><b>편집 모드 · ' + esc(day.label) + " " + esc(day.date) + '</b><span>' + esc(user && user.email || "") +
+        (e ? " · 마지막 저장 " + fmtAt(e.at) + (e.by ? " (" + esc(e.by) + ")" : "") : " · 아직 수정 없음 (기본 일정)") + "</span></div>" +
+        '<div class="eb-r"><button class="btn primary" type="button" data-ed="new">+ 일정 추가</button>' +
+        (e ? '<button class="btn" type="button" data-reset="1">이 날 원래대로</button>' : "") +
+        '<button class="btn" type="button" data-logout="1">로그아웃</button><button class="btn" type="button" data-done="1">편집 종료</button></div>';
+    }
+    function modal(html) {
+      var m = $("#edModal");
+      if (!m) { m = document.createElement("div"); m.id = "edModal"; m.className = "ed-modal"; document.body.appendChild(m);
+        m.addEventListener("click", function (e) { if (e.target === m || e.target.closest("[data-close]")) close(); }); }
+      m.innerHTML = '<div class="ed-card card" role="dialog" aria-modal="true">' + html + "</div>"; m.hidden = false;
+      document.body.classList.add("modal-open");
+      var f = m.querySelector("input,select,textarea"); f && setTimeout(function () { f.focus(); }, 30);
+      return m;
+    }
+    function close() { var m = $("#edModal"); if (m) { m.hidden = true; m.innerHTML = ""; } document.body.classList.remove("modal-open"); }
+    function login() {
+      var m = modal('<h3>편집자 로그인</h3><p class="small muted">여행 사이트 Firebase 프로젝트(jeffrey-family-trip)에 등록된 편집자 계정으로 로그인</p>' +
+        '<form id="edLogin" class="ed-form" novalidate><label>이메일(ID)<input id="edEmail" type="email" autocomplete="username" required></label>' +
+        '<label>비밀번호<input id="edPw" type="password" autocomplete="current-password" required></label>' +
+        '<p class="ed-err" id="edErr" hidden></p><div class="ed-act"><button class="btn" type="button" data-close>취소</button><button class="btn primary" type="submit">로그인</button></div></form>');
+      m.querySelector("#edLogin").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var err = $("#edErr"), em = $("#edEmail").value.trim(), pw = $("#edPw").value;
+        if (!app) { err.hidden = false; err.textContent = "서버 연결 전 · 잠시 후 다시 시도"; return; }
+        err.hidden = true; ev.submitter && (ev.submitter.disabled = true);
+        app.auth().signInWithEmailAndPassword(em, pw).then(function (r) {
+          user = r.user; close(); setEditing(true); toast("편집 모드 시작");
+        }).catch(function (e) {
+          ev.submitter && (ev.submitter.disabled = false);
+          err.hidden = false;
+          err.textContent = /wrong-password|invalid-credential|user-not-found|invalid-login/.test(e && e.code || "") ? "이메일 또는 비밀번호가 맞지 않음" :
+            /operation-not-allowed/.test(e && e.code || "") ? "Firebase 콘솔에서 이메일/비밀번호 로그인이 아직 꺼져 있음" :
+            /too-many-requests/.test(e && e.code || "") ? "시도 횟수 초과 · 잠시 후 다시 시도" : "로그인 실패 (" + (e && e.code || "오류") + ")";
+        });
+      });
+    }
+    var CATS = [["move", "이동"], ["tour", "관광"], ["shop", "쇼핑"], ["event", "축제 · 이벤트"], ["meal", "식사"], ["rest", "숙소 · 휴식"]];
+    function form(day, idx) {
+      var it = idx === "new" ? { cat: "tour", tag: "", title: "", place: "", q: "", by: "", memo: "", s: DATES[day.id] + "T12:00:00+09:00", e: DATES[day.id] + "T13:00:00+09:00" } : day.items[idx];
+      cur = { day: day.id, idx: idx };
+      modal('<h3>' + (idx === "new" ? "일정 추가" : "일정 수정") + " · " + esc(day.label) + " " + esc(day.date) + "</h3>" +
+        '<form id="edForm" class="ed-form" novalidate><div class="ed-2"><label>시작<input id="fS" type="time" value="' + hhmm(it.s) + '" required></label><label>종료<input id="fE" type="time" value="' + hhmm(it.e) + '" required></label></div>' +
+        '<div class="ed-2"><label>구분<select id="fC">' + CATS.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === it.cat ? " selected" : "") + ">" + c[1] + "</option>"; }).join("") + '</select></label><label>태그 (짧게)<input id="fT" value="' + esc(it.tag) + '" maxlength="12" placeholder="예: 점심"></label></div>' +
+        '<label>제목<input id="fTi" value="' + esc(it.title) + '" required></label>' +
+        '<label>장소 (화면 표시)<input id="fP" value="' + esc(it.place) + '"></label>' +
+        '<label>지도 검색어 (일본어 권장)<input id="fQ" value="' + esc(it.q || "") + '" placeholder="예: 浅草寺"></label>' +
+        '<label>이동 · 방법<input id="fB" value="' + esc(it.by && it.by !== "-" ? it.by : "") + '" placeholder="예: 도보 10분"></label>' +
+        '<label>메모 · 팁<textarea id="fM" rows="3">' + esc(it.memo || "") + "</textarea></label>" +
+        (idx !== "new" && (it.base || it.info || it.ph) ? '<label class="ed-chk"><input id="fX" type="checkbox"> 기존 장소 정보 · 상세 칩 · 사진 지우기 (장소를 바꿨을 때)</label>' : "") +
+        '<p class="ed-err" id="edErr" hidden></p><div class="ed-act"><button class="btn" type="button" data-close>취소</button><button class="btn primary" type="submit">저장 (가족 공유)</button></div></form>');
+      $("#edForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var s = $("#fS").value, e = $("#fE").value, ti = $("#fTi").value.trim(), err = $("#edErr");
+        if (!s || !e || !ti) { err.hidden = false; err.textContent = "시작 · 종료 시각과 제목은 필수"; return; }
+        if (e <= s) { err.hidden = false; err.textContent = "종료 시각이 시작보다 늦어야 함"; return; }
+        var d = dayOf(cur.day), items = JSON.parse(JSON.stringify(d.items));
+        var n = cur.idx === "new" ? {} : items[cur.idx];
+        var hs = s.split(":"), he = e.split(":");
+        n.t = s + " ~ " + e; n.s = DATES[cur.day] + "T" + s + ":00+09:00"; n.e = DATES[cur.day] + "T" + e + ":00+09:00";
+        n.h = [+hs[0] + Math.round(+hs[1] / 60 * 100) / 100, +he[0] + Math.round(+he[1] / 60 * 100) / 100];
+        n.cat = $("#fC").value; n.tag = $("#fT").value.trim() || CATS.filter(function (c) { return c[0] === n.cat; })[0][1];
+        n.title = ti; n.place = $("#fP").value.trim() || "-"; n.q = $("#fQ").value.trim() || n.place;
+        n.by = $("#fB").value.trim() || "-"; n.memo = $("#fM").value.trim();
+        if ($("#fX") && $("#fX").checked) { delete n.base; delete n.info; delete n.ph; delete n.fn; delete n.fn2; delete n.desc; }
+        n.ed = true; n.edBy = (user && user.email || "").split("@")[0];
+        if (cur.idx === "new") items.push(n);
+        items.sort(function (x, y) { return x.s < y.s ? -1 : x.s > y.s ? 1 : 0; });
+        write(cur.day, items).then(close);
+      });
+    }
+    function write(id, items) {
+      if (!isEditor()) { toast("로그인 필요"); return Promise.reject(); }
+      var at = Date.now(), by = user.email || "";
+      edCache[id] = { items: items, at: at, by: by }; save(); refresh();
+      return col.doc(id).set({ json: JSON.stringify(items), at: at, by: by }).then(function () { toast("저장됨 · 가족 기기에 반영"); }, function (e) {
+        toast("서버 저장 실패 — 권한(보안 규칙) 확인 필요"); console.log(e);
+      });
+    }
+    function del(day, idx) {
+      var it = day.items[idx];
+      var m = modal('<h3>일정 삭제</h3><p>' + esc(it.t) + " · " + esc(it.title) + '</p><p class="small muted">이 날 전체를 "원래대로" 되돌리면 복구 가능</p><div class="ed-act"><button class="btn" type="button" data-close>취소</button><button class="btn danger" type="button" id="edDelOk">삭제</button></div>');
+      m.querySelector("#edDelOk").addEventListener("click", function () {
+        var items = JSON.parse(JSON.stringify(day.items)); items.splice(idx, 1); write(day.id, items).then(close, close);
+      });
+    }
+    function reset(day) {
+      var m = modal('<h3>' + esc(day.label) + ' 원래대로</h3><p class="small">편집한 내용을 지우고 처음 배포된 일정으로 되돌림 (가족 기기 모두 반영)</p><div class="ed-act"><button class="btn" type="button" data-close>취소</button><button class="btn danger" type="button" id="edResetOk">되돌리기</button></div>');
+      m.querySelector("#edResetOk").addEventListener("click", function () {
+        delete edCache[day.id]; save(); refresh(); close();
+        col.doc(day.id).delete().then(function () { toast("원래 일정으로 되돌림"); }, function () { toast("서버 반영 실패 — 권한 확인 필요"); });
+      });
+    }
+    function setup() {
+      $("#editBtn").addEventListener("click", function () {
+        if (editing) { setEditing(false); return; }
+        if (isEditor()) { setEditing(true); if (curPage !== "schedule") showPage("schedule", 1, true); return; }
+        login();
+      });
+      document.addEventListener("click", function (e) {
+        var t = e.target.closest("[data-ed],[data-del],[data-reset],[data-logout],[data-done]"); if (!t || !editing) return;
+        var day = dayOf(curDay);
+        if (t.hasAttribute("data-ed")) { var v = t.getAttribute("data-ed"); form(day, v === "new" ? "new" : +v); }
+        else if (t.hasAttribute("data-del")) del(day, +t.getAttribute("data-del"));
+        else if (t.hasAttribute("data-reset")) reset(day);
+        else if (t.hasAttribute("data-done")) { setEditing(false); toast("편집 종료"); }
+        else if (t.hasAttribute("data-logout")) { setEditing(false); app.auth().signOut().then(function () { return app.auth().signInAnonymously(); }).then(function () { toast("로그아웃됨"); }); }
+      });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && $("#edModal") && !$("#edModal").hidden) close(); });
+    }
+    return { attach: attach, on: function () { return editing; }, bar: bar, setup: setup };
+  })();
+
   /* ---------- Boot ---------- */
   function boot() {
     renderHero(); tickHero();
@@ -840,7 +1016,7 @@
     var auto = autoDay(); if (auto) curDay = auto;
     renderDayTabs(); renderDay();
     renderHotel(); renderFood(); renderChecks(); renderContacts(); setupMemos();
-    applyTheme(theme); setupMenu(); setupPWA();
+    applyTheme(theme); setupMenu(); setupPWA(); Edit.setup();
 
     $("#themeBtn").addEventListener("click", function () { theme = curDark() ? "light" : "dark"; store.set(P + "theme", theme); applyTheme(theme); });
     $("#dayTabs").addEventListener("click", function (e) { var b = e.target.closest(".day-tab"); if (!b) return; curDay = b.getAttribute("data-day"); store.set(P + "day", curDay); renderDay(); });

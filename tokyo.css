@@ -199,3 +199,29 @@
 .buffet .bf-price em.fix { background: var(--blue, #cfe0f2); color: var(--blue-ink); }
 .rng-row.over .rng-bar { background: var(--warn-bg); outline: 1px solid var(--warn-fg); }
 .rng-row.over .vv { color: var(--warn-fg); }
+
+/* ---------- R9 편집 모드 ---------- */
+.edit-btn.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.edit-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; margin-bottom: 12px; border: 1.5px dashed var(--blue-ink); }
+.edit-bar .eb-l { display: grid; gap: 2px; }
+.edit-bar .eb-l span { font-size: 12px; color: var(--fg-3); }
+.edit-bar .eb-r { display: flex; flex-wrap: wrap; gap: 6px; }
+.ev-edit { display: flex; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+body.editing .timeline .ev { outline: 1px dashed var(--line); }
+.ed-badge { display: inline-block; margin-top: 8px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--warn-bg); color: var(--warn-fg); }
+.btn.danger { background: var(--warn-fg); color: #fff; border-color: var(--warn-fg); }
+.ed-modal { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 16px; background: rgba(0,0,0,.45); }
+.ed-modal[hidden] { display: none; }
+.ed-card { width: min(520px, 100%); max-height: calc(100dvh - 32px); overflow: auto; padding: 18px; }
+.ed-card h3 { margin: 0 0 8px; font-size: 18px; }
+.ed-form { display: grid; gap: 10px; margin-top: 10px; }
+.ed-form label { display: grid; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--fg-2); }
+.ed-form input, .ed-form select, .ed-form textarea { font: inherit; font-size: 16px; font-weight: 400; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; min-height: 42px; width: 100%; }
+.ed-form input:focus, .ed-form select:focus, .ed-form textarea:focus { outline: 2px solid var(--blue-ink); outline-offset: 1px; }
+.ed-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ed-act { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+.ed-act .btn { min-height: 42px; }
+.ed-err { margin: 0; font-size: 13px; color: var(--warn-fg); }
+body.modal-open { overflow: hidden; }
+.ed-form label.ed-chk { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+.ed-form label.ed-chk input { width: 20px; min-height: 20px; height: 20px; }
