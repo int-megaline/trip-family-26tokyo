@@ -3,9 +3,9 @@
    - 페이지 · JS · CSS · 데이터: 네트워크 우선(3초 제한) → 실패 시 캐시
    - 아이콘: 캐시 우선 + 백그라운드 갱신
    배포 시 파일을 바꾸면 VERSION 값을 올릴 것 */
-var VERSION = "tk26-trip-v15";
+var VERSION = "tk26-trip-v16";
 var SHELL = [
-  "./", "./index.html", "./styles.css", "./family.css", "./tokyo.css", "./data.js", "./sync-config.js", "./app.js", "./manifest.json",
+  "./", "./index.html", "./styles.css", "./family.css", "./tokyo.css", "./data.enc.js", "./gate.js", "./qrcode.js", "./sync-config.js", "./app.js", "./manifest.json",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png",
   "./icons/apple-touch-icon.png", "./icons/favicon-32.png", "./img/icn-t2.jpg", "./img/kitayama-hotel.jpg", "./img/seiyu-rox.jpg"
 ];

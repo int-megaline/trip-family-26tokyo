@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="locked">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css?v=1">
 <link rel="stylesheet" href="family.css?v=1">
-<link rel="stylesheet" href="tokyo.css?v=15">
+<link rel="stylesheet" href="tokyo.css?v=16">
 </head>
 <body>
 <header class="top">
@@ -95,6 +95,7 @@
     <a href="#food" data-jump="food" data-nav="food"><i>05</i>식사<small>식사 계획 · 체인점 · 뷔페</small></a>
     <a href="#cost" data-jump="cost" data-nav="cost"><i>06</i>비용<small>총경비 · 점심 · 저녁 예산 · 교통비</small></a>
     <a href="#check" data-jump="check" data-nav="check"><i>07</i>기타<small>체크리스트 · 연락처 · 출처</small></a>
+      <button type="button" class="drawer-lock" onclick="window.TK26_LOCK &amp;&amp; window.TK26_LOCK()"><i>잠금</i>이 기기 잠금<small>다음에 열 때 가족 비밀번호 다시 입력</small></button>
   </nav>
 </aside>
 
@@ -236,7 +237,8 @@
   <div class="foot"><span id="rev"></span> · 가족 공유용<br><small id="diag" class="diag"></small></div>
 </main>
 <script src="sync-config.js?v=1"></script>
-<script src="data.js?v=15"></script>
-<script src="app.js?v=15"></script>
+<script src="qrcode.js?v=1"></script>
+<script src="data.enc.js?v=16"></script>
+<script src="gate.js?v=16"></script>
 </body>
 </html>

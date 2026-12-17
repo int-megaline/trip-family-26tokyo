@@ -32,6 +32,7 @@
   var tip = function (t) { return ' <span class="tip" tabindex="0" data-tip="' + esc(t) + '">i</span>'; };
   var reduceMotion = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   var ICON = {
+    qr: '<svg class="ic-qr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg>',
     pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
     car: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 11h12M9 21l1.5-4M15 21l-1.5-4"/><circle cx="9" cy="14" r=".6"/><circle cx="15" cy="14" r=".6"/></svg>',
     plane: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10.5 13.5L3 11l1.5-1.5 8 .5 4.5-4.5a2 2 0 0 1 3 3L15.5 13l.5 8L14.5 22.5 12 15"/></svg>',
@@ -205,9 +206,52 @@
         '<dl class="pass-meta"><div><dt>예약번호</dt><dd class="mono">' + esc(f.pnr) + tip("공개 사이트라 일부만 표기 · 전체 번호는 항공사 앱 · 메일 확인") + "</dd></div><div><dt>수하물</dt><dd>" + esc(f.bag) + "</dd></div>" +
         "<div><dt>탑승객</dt><dd>4명</dd></div><div><dt>항공사</dt><dd><a href=\"" + f.url + '" target="_blank" rel="noopener">웹사이트</a></dd></div>' +
         (f.board ? "<div><dt>탑승 시작</dt><dd class=\"mono\">" + esc(f.board) + "</dd></div><div><dt>게이트</dt><dd>" + esc(f.gate) + "</dd></div>" : "") + "</dl>" +
-        (f.seats ? '<div class="pass-seats"><span class="ps-ck">' + esc(f.ck) + "</span>" + f.seats.map(function (x) { return '<span class="seat"><b class="mono">' + esc(x[0]) + "</b>" + esc(x[1]) + "</span>"; }).join("") + "</div>" : "") + "</article>";
+        (f.seats ? '<div class="pass-seats"><span class="ps-ck">' + esc(f.ck) + (f.qr ? " · 이름을 누르면 탑승권 QR" : "") + "</span>" + f.seats.map(function (x, i) {
+          return f.qr ? '<button type="button" class="seat bp-open" data-bp="' + T.flights.indexOf(f) + ":" + i + '" aria-label="' + esc(x[1]) + ' 모바일 탑승권 QR 보기"><b class="mono">' + esc(x[0]) + "</b>" + esc(x[1]) + ICON.qr + "</button>" : '<span class="seat"><b class="mono">' + esc(x[0]) + "</b>" + esc(x[1]) + "</span>";
+        }).join("") + (f.qr ? '<button type="button" class="btn primary bp-all" data-bp="' + T.flights.indexOf(f) + ':0">모바일 탑승권 4매 보기</button>' : "") + "</div>" : "") + "</article>";
     }).join("");
   }
+
+  /* ---------- 모바일 탑승권 QR (BCBP 데이터 → QR 재생성 · 데이터는 암호화 파일 안에만 있음) ---------- */
+  var BP = (function () {
+    var fi = 0, ix = 0, m = null;
+    function qrSvg(text) {
+      try { var q = qrcode(0, "M"); q.addData(text, "Byte"); q.make(); return q.createSvgTag({ cellSize: 8, margin: 4, scalable: true }); }
+      catch (e) { return '<p class="small">QR 생성 실패 — 에어서울 앱 탑승권 사용</p>'; }
+    }
+    function draw() {
+      var f = T.flights[fi], r = f.qr[ix];
+      m.innerHTML = '<div class="bp-card" role="dialog" aria-modal="true" aria-label="모바일 탑승권">' +
+        '<div class="bp-hd"><b>' + esc(f.air) + " " + esc(f.no) + '</b><span>' + esc(f.date) + " · " + esc(f.from) + " → " + esc(f.to) + '</span><button type="button" class="bp-x" data-bpx aria-label="닫기">×</button></div>' +
+        '<div class="bp-name"><span>' + esc(r[1]) + '</span><b class="mono">' + esc(r[0]) + '</b></div>' +
+        '<div class="bp-qr">' + qrSvg(r[2]) + "</div>" +
+        '<dl class="bp-meta"><div><dt>탑승 시작</dt><dd class="mono">' + esc(f.board || "-") + '</dd></div><div><dt>출발</dt><dd class="mono">' + esc(f.dep) + '</dd></div><div><dt>게이트</dt><dd>' + esc((f.gate || "-").split(" · ")[0]) + "</dd></div></dl>" +
+        '<p class="bp-tip">화면 밝기를 최대로 · 스캐너에 화면을 평평하게 대기 · 문제가 있으면 에어서울 앱 탑승권 사용</p>' +
+        '<div class="bp-nav"><button type="button" class="btn" data-bpn="-1"' + (ix === 0 ? " disabled" : "") + '>← 이전</button><span>' + (ix + 1) + " / " + f.qr.length + '</span><button type="button" class="btn" data-bpn="1"' + (ix === f.qr.length - 1 ? " disabled" : "") + ">다음 →</button></div></div>";
+    }
+    function open(f, i) {
+      fi = f; ix = i;
+      if (!m) {
+        m = document.createElement("div"); m.className = "bp-modal"; document.body.appendChild(m);
+        m.addEventListener("click", function (e) {
+          if (e.target === m || e.target.closest("[data-bpx]")) return close();
+          var n = e.target.closest("[data-bpn]"); if (n) { ix = Math.max(0, Math.min(T.flights[fi].qr.length - 1, ix + (+n.getAttribute("data-bpn")))); draw(); }
+        });
+        document.addEventListener("keydown", function (e) {
+          if (!m || m.hidden) return;
+          if (e.key === "Escape") close();
+          else if (e.key === "ArrowRight" && ix < T.flights[fi].qr.length - 1) { ix++; draw(); }
+          else if (e.key === "ArrowLeft" && ix > 0) { ix--; draw(); }
+        });
+        var sx = 0; m.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; }, { passive: true });
+        m.addEventListener("touchend", function (e) { var d = e.changedTouches[0].clientX - sx; if (Math.abs(d) > 60) { var n = ix + (d < 0 ? 1 : -1); if (n >= 0 && n < T.flights[fi].qr.length) { ix = n; draw(); } } });
+      }
+      m.hidden = false; document.body.classList.add("modal-open"); draw();
+    }
+    function close() { m.hidden = true; m.innerHTML = ""; document.body.classList.remove("modal-open"); }
+    document.addEventListener("click", function (e) { var b = e.target.closest("[data-bp]"); if (!b) return; var p = b.getAttribute("data-bp").split(":"); open(+p[0], +p[1]); });
+    return { open: open };
+  })();
 
   /* ---------- 교통: 동선도 (구글 지도 배경 + 경로 오버레이) ----------
      구글 지도 임베드(중심 · 줌 고정)를 배경으로 깔고, 같은 웹 메르카토르 투영으로 경로를 SVG로 겹쳐 그림.
