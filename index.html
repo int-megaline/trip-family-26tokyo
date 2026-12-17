@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css?v=1">
 <link rel="stylesheet" href="family.css?v=1">
-<link rel="stylesheet" href="tokyo.css?v=11">
+<link rel="stylesheet" href="tokyo.css?v=13">
 </head>
 <body>
 <header class="top">
@@ -30,6 +30,7 @@
       <a href="#schedule" data-jump="schedule" data-nav="schedule">일정</a>
       <a href="#hotel" data-jump="hotel" data-nav="hotel">숙소</a>
       <a href="#food" data-jump="food" data-nav="food">식사</a>
+      <a href="#cost" data-jump="cost" data-nav="cost">비용</a>
       <a href="#check" data-jump="check" data-nav="check">기타 <small>(준비 · 연락 · 출처)</small></a>
     </nav>
     <button class="theme-btn install-btn" id="installBtn" type="button" hidden>
@@ -50,6 +51,7 @@
       <a href="#schedule" data-jump="schedule" data-nav="schedule">일정</a>
       <a href="#hotel" data-jump="hotel" data-nav="hotel">숙소</a>
       <a href="#food" data-jump="food" data-nav="food">식사</a>
+      <a href="#cost" data-jump="cost" data-nav="cost">비용</a>
       <a href="#check" data-jump="check" data-nav="check">기타</a>
     </nav>
   </div>
@@ -62,7 +64,8 @@
     <a href="#route" data-jump="route" data-nav="route">교통<small>항공 · 동선 · 구간표</small></a>
     <a href="#schedule" data-jump="schedule" data-nav="schedule">일정<small>일자별 세부 일정</small></a>
     <a href="#hotel" data-jump="hotel" data-nav="hotel">숙소<small>키타야마 · 주변 마트</small></a>
-    <a href="#food" data-jump="food" data-nav="food">식사<small>맛집 · 예산 · 요금</small></a>
+    <a href="#food" data-jump="food" data-nav="food">식사<small>맛집 · 체인 · 뷔페</small></a>
+    <a href="#cost" data-jump="cost" data-nav="cost">비용<small>총경비 · 예산 · 교통비</small></a>
     <a href="#check" data-jump="check" data-nav="check">기타<small>준비 · 메모 · 연락처</small></a>
   </nav>
   <div class="side-days"><button type="button" data-goday="d1">Day 1<small>12/19</small></button><button type="button" data-goday="d2">Day 2<small>12/20</small></button><button type="button" data-goday="d3">Day 3<small>12/21</small></button><button type="button" data-goday="d4">Day 4<small>12/22</small></button></div>
@@ -89,8 +92,9 @@
       <button type="button" data-goday="d4">Day 4 · 12/22</button>
     </div>
     <a href="#hotel" data-jump="hotel" data-nav="hotel"><i>04</i>숙소<small>키타야마 호텔 아사쿠사 · 마트</small></a>
-    <a href="#food" data-jump="food" data-nav="food"><i>05</i>식사<small>식사 계획 · 저녁 예산 · 교통비</small></a>
-    <a href="#check" data-jump="check" data-nav="check"><i>06</i>기타<small>체크리스트 · 연락처 · 출처</small></a>
+    <a href="#food" data-jump="food" data-nav="food"><i>05</i>식사<small>식사 계획 · 체인점 · 뷔페</small></a>
+    <a href="#cost" data-jump="cost" data-nav="cost"><i>06</i>비용<small>총경비 · 점심 · 저녁 예산 · 교통비</small></a>
+    <a href="#check" data-jump="check" data-nav="check"><i>07</i>기타<small>체크리스트 · 연락처 · 출처</small></a>
   </nav>
 </aside>
 
@@ -106,7 +110,7 @@
         <div class="kicker">Family Trip Itinerary · Tokyo 2026</div>
         <h1 id="heroTitle"></h1>
         <div class="sub" id="heroSub"></div>
-        <div class="route-code" aria-label="인천에서 나리타, 아사쿠사를 거쳐 인천">ICN<i></i>NRT<i></i>아사쿠사<i></i>NRT<i></i>ICN</div>
+        <div class="route-code jp-route" aria-label="일본 내 이동: 나리타, 아사쿠사, 아키하바라, 나카노, 시부야, 긴자, 나리타">NRT<i></i>아사쿠사<i></i>아키하바라<i></i>나카노<i></i>시부야<i></i>긴자<i></i>NRT</div>
       </div>
       <div class="dday">
         <span class="status-pill" id="statusPill">출발 전</span>
@@ -139,7 +143,7 @@
       </div>
     </div>
     <div class="sub-head"><h3>구간별 이동표</h3></div>
-    <div class="ctable-wrap"><table class="ctable" id="legTable"></table></div>
+    <div class="leg-accs" id="legAcc"></div>
     <ul class="notes" id="driveNotes"></ul>
   </section>
 
@@ -181,15 +185,33 @@
     <div class="sub-head"><h3>뷔페 · 무제한 — Day 1 모모파라다이스 확정 + 체인 대안 2곳</h3></div>
     <p class="small muted sec-note" id="fxNote"></p>
     <div class="food-grid" id="buffetGrid"></div>
-    <div class="sub-head"><h3>점심 예산 비교 (1인 · 천 원 · 상한 1만 원)</h3></div>
-    <div class="card chart-card budget-card"><div id="lunchChart"></div></div>
-    <div class="sub-head"><h3>저녁 예산 비교 (4인 · 만 원)</h3></div>
-    <div class="card chart-card budget-card"><div id="budgetChart"></div></div>
-    <div class="sub-head"><h3>교통비 · 입장료 (4인 · 성인 요금)</h3></div>
-    <div class="card fee-card" id="feeCard"></div>
   </section>
 
-  <!-- ⑥ 기타 -->
+  <!-- ⑥ 비용 -->
+  <section class="page" data-page="cost" id="cost" aria-labelledby="h-cost">
+    <div class="sec-head"><div><span class="eyebrow">Budget</span><h2 id="h-cost">여행 경비</h2></div><p>항공 · 숙박 · 식사 · 교통 · 기타 · 지급 체크 · 직접 입력 (4인 · 원화 · 가족 공유)</p></div>
+    <div class="kpis cost-kpis" id="costKpi"></div>
+    <div class="sub-head"><h3>구분별 비용 (지출 완료 / 남은 예정)</h3></div>
+    <div class="card chart-card"><div id="costChart"></div></div>
+    <details class="card acc">
+      <summary><b>항목별 내역</b><span>지급 체크 · 필터 · 정렬 · 직접 추가 (가족 공유)</span><em class="acc-ic" aria-hidden="true"></em></summary>
+      <div class="acc-body" id="costLedger"></div>
+    </details>
+    <details class="card acc">
+      <summary><b>점심 예산 비교</b><span>1인 · 천 원 · 상한 1만 원</span><em class="acc-ic" aria-hidden="true"></em></summary>
+      <div class="acc-body chart-card budget-card"><div id="lunchChart"></div></div>
+    </details>
+    <details class="card acc">
+      <summary><b>저녁 예산 비교</b><span>4인 · 만 원</span><em class="acc-ic" aria-hidden="true"></em></summary>
+      <div class="acc-body chart-card budget-card"><div id="budgetChart"></div></div>
+    </details>
+    <details class="card acc">
+      <summary><b>일본 내 교통비 · 입장료</b><span>4인 · 성인 요금</span><em class="acc-ic" aria-hidden="true"></em></summary>
+      <div class="acc-body fee-card" id="feeCard"></div>
+    </details>
+  </section>
+
+  <!-- ⑦ 기타 -->
   <section class="page" data-page="check" id="check" aria-labelledby="h-check">
     <div class="sec-head"><div><span class="eyebrow">Checklist</span><h2 id="h-check">출발 전 준비 점검</h2></div><p>체크 · 메모 모두 가족 공유 (서버 저장)</p></div>
     <div class="card check-head">
@@ -214,7 +236,7 @@
   <div class="foot"><span id="rev"></span> · 가족 공유용<br><small id="diag" class="diag"></small></div>
 </main>
 <script src="sync-config.js?v=1"></script>
-<script src="data.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<script src="data.js?v=13"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>
