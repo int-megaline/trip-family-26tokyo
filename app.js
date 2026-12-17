@@ -523,6 +523,13 @@
         '<a class="chip-link" target="_blank" rel="noopener" href="' + gimg(b.q) + '">' + ICON.ext + "사진</a></div></article>";
     }).join("");
     $("#fxNote").innerHTML = "환산 기준 " + esc(fx.label) + fn(fx.fn) + " · 1인 3~4만 원 ≈ " + yen(Math.round(30000 / fx.rate)) + " ~ " + yen(Math.round(40000 / fx.rate)) + " · 가온 · 라온은 12세 이상이라 성인 요금";
+    /* 점심 예산 범위 막대 (1인 · 천 원) */
+    var LB = T.lunchBudget, lmx = 20;
+    $("#lunchChart").innerHTML = '<div class="rng">' + LB.rows.map(function (r) {
+      var over = r.hi > LB.cap;
+      return '<div class="rng-row' + (over ? " over" : "") + '"><span class="lb">' + esc(r.n) + (r.tip ? tip(r.tip) : "") + "<small>" + esc(r.d) + '</small></span><div class="rng-tr"><i class="rng-bar" style="left:' + (r.lo / lmx * 100) + "%;width:" + Math.max((r.hi - r.lo) / lmx * 100, 1.5) + '%"></i><b class="rng-cap" style="left:' + (LB.cap / lmx * 100) + '%"></b></div><span class="vv">' + r.lo + (r.hi !== r.lo ? "~" + r.hi : "") + "</span></div>";
+    }).join("") + '</div><div class="haxis rng-ax"><span></span><div class="ticks"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span></div><span></span></div>' +
+      '<p class="small muted rng-note"><i class="cap-key"></i>세로선 = 점심 원칙 상한 1인 1만 원 (약 ' + yen(Math.round(10000 / T.fx.rate / 10) * 10) + " · " + esc(T.fx.label) + ") · 단위 1인 천 원" + fn(T.fx.fn) + fn(49) + "</p>";
     /* 저녁 예산 범위 막대 */
     var B = T.dinnerBudget, mx = 20;
     $("#budgetChart").innerHTML = '<div class="rng">' + B.rows.map(function (r) {

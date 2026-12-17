@@ -197,3 +197,5 @@
 .buffet .bf-price em.warn { background: var(--warn-bg); color: var(--warn-fg); }
 .buffet .kv > div { grid-template-columns: 52px 1fr; }
 .buffet .bf-price em.fix { background: var(--blue, #cfe0f2); color: var(--blue-ink); }
+.rng-row.over .rng-bar { background: var(--warn-bg); outline: 1px solid var(--warn-fg); }
+.rng-row.over .vv { color: var(--warn-fg); }
