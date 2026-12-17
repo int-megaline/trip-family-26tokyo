@@ -34,7 +34,7 @@
     return "";
   }
   var DAYCLS = { d1: "dc1", d2: "dc2", d3: "dc3", d4: "dc4" };
-  var CAT = { move: "이동", tour: "관광", shop: "쇼핑", meal: "식사", rest: "숙소 · 휴식", event: "불꽃놀이" };
+  var CAT = { move: "이동", tour: "관광", shop: "쇼핑", meal: "식사", rest: "숙소 · 휴식", event: "축제 · 이벤트" };
   var CATORD = ["move", "tour", "shop", "event", "meal", "rest"];
 
   /* ---------- Theme ---------- */
@@ -201,7 +201,7 @@
   function renderMap() {
     var by = {}; T.places.forEach(function (p) { by[p.k] = p; });
     var CEN = { lat: 35.676, lon: 139.7175 };
-    var LAB = { hotel: [0, -12, "middle"], senso: [-9, 12, "end"], divercity: [-9, 12, "end"], odaiba: [9, 4, "start"], akiba: [-9, 4, "end"], suginami: [0, -12, "middle"], nakano: [0, 18, "middle"], tokyost: [9, 4, "start"], harajuku: [-9, -4, "end"], miyashita: [-9, 8, "end"], shibuya: [9, 14, "start"], shiba: [9, 4, "start"], ueno: [-9, -6, "end"], ginza: [9, 12, "start"] };
+    var LAB = { hotel: [0, -12, "middle"], senso: [-9, 12, "end"], riverwalk: [0, 18, "middle"], skytree: [9, 4, "start"], kaminari: [-9, 14, "end"], akiba: [-9, 4, "end"], suginami: [0, -12, "middle"], nakano: [0, 18, "middle"], tokyost: [9, 4, "start"], harajuku: [-9, -4, "end"], miyashita: [-9, 8, "end"], shibuya: [9, 14, "start"], shiba: [9, 4, "start"], ueno: [-9, -6, "end"], ginza: [9, 12, "start"] };
     var proj = function (lat, lon, z) {
       var sc = 256 * Math.pow(2, z), sn = Math.sin(lat * Math.PI / 180);
       return [(lon + 180) / 360 * sc, (0.5 - Math.log((1 + sn) / (1 - sn)) / (4 * Math.PI)) * sc];
@@ -293,7 +293,7 @@
     $("#driveNotes").innerHTML = [
       "가온 · 라온은 일본 철도 기준 12세 이상 → 4인 모두 성인 요금 적용",
       "Day 2는 비 예보(84%)에 맞춰 역 직결 · 실내 상점가 위주 · 도보 구간은 버스로 대체",
-      "Day 1 개정안의 11:40 점심 · 12:40 오다이바 출발은 열차 도착(12:30경)과 겹침 → 점심 12:45 · 오다이바 13:35 출발로 조정 (다이버시티 135분 → 80분)",
+      "Day 1은 오다이바 왕복(4회 · 이동 약 2시간 40분) 대신 숙소 도보권으로 변경 → 지하철은 오시아게 → 아사쿠사 1구간만",
       "Day 3 하라주쿠 → 미야시타 파크 → 시부야 스크램블 스퀘어는 도보 연결 (13분 + 7분)",
       "스카이라이너는 전석 지정 → 12/22 16:00 전후 열차 사전 예매 권장",
       "소요 시간은 일정표 기준 추정치 — 당일 구글 지도 · 역 안내로 재확인"
@@ -303,7 +303,7 @@
   /* 장소 정보: 기본 정보(base)는 바로 보이고, 상세(info)는 툴팁 칩으로 */
   function infoBox(it) {
     if (!it.base && !it.info && !it.desc) return "";
-    var h = '<div class="ev-info"><div class="ev-info-hd">장소 정보' + fn(it.fnBase || it.fn) + (it.desc ? fn(30) : "") + "</div>" + (it.desc ? '<p class="ev-desc">' + esc(it.desc) + "</p>" : "");
+    var h = '<div class="ev-info"><div class="ev-info-hd">장소 정보' + fn(it.fnBase || it.fn) + (it.fn2 ? fn(it.fn2) : "") + (it.desc ? fn(30) : "") + "</div>" + (it.desc ? '<p class="ev-desc">' + esc(it.desc) + "</p>" : "");
     if (it.base) h += '<dl class="ev-base">' + it.base.map(function (r) {
       return "<div><dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + (r[2] ? tip(r[2]) : "") + "</dd></div>";
     }).join("") + "</dl>";
@@ -515,9 +515,9 @@
     $("#buffetGrid").innerHTML = T.buffets.map(function (b, i) {
       var k = krw(b.price), over = b.price * fx.rate > 40000;
       return '<article class="card food buffet' + (b.star ? " star" : "") + '">' + photo(b.ph, b.q, "fd-ph") +
-        '<div class="fd-d">뷔페 후보 ' + (i + 1) + " · " + esc(b.type) + "</div>" +
+        '<div class="fd-d">' + (b.fixed ? "확정 · " : "대안 · ") + esc(b.type) + "</div>" +
         "<h4>" + esc(b.n) + fn(b.fn) + (b.fn2 ? fn(b.fn2) : "") + "<small>" + esc(b.jp) + " · " + esc(b.area) + "</small></h4>" +
-        '<div class="bf-price"><b class="num">' + yen(b.price) + (b.price === 3058 ? "~" : "") + '</b><span>1인 ≈ ' + k + "만 원" + (b.price === 3058 ? "~" : "") + '</span><em class="' + (over ? "warn" : "ok") + '">' + (over ? "상한 경계" : "예산 내") + "</em></div>" +
+        '<div class="bf-price"><b class="num">' + yen(b.price) + (b.price === 3058 ? "~" : "") + '</b><span>1인 ≈ ' + k + "만 원" + (b.price === 3058 ? "~" : "") + '</span><em class="' + (over ? "warn" : "ok") + '">' + (over ? "상한 경계" : "예산 내") + "</em>" + (b.fixed ? '<em class="fix">Day 1 예약</em>' : "") + "</div>" +
         '<dl class="kv"><div><dt>요금</dt><dd>' + esc(b.priceTxt) + '</dd></div><div><dt>영업</dt><dd>' + esc(b.time) + '</dd></div><div><dt>추천일</dt><dd>' + esc(b.day) + '</dd></div><div><dt>장점</dt><dd>' + esc(b.pros) + '</dd></div><div><dt>주의</dt><dd>' + esc(b.note) + "</dd></div></dl>" +
         '<div class="links"><a class="chip-link" target="_blank" rel="noopener" href="' + gmap(b.q) + '">' + ICON.ext + "구글 지도</a>" +
         '<a class="chip-link" target="_blank" rel="noopener" href="' + gimg(b.q) + '">' + ICON.ext + "사진</a></div></article>";
