@@ -203,7 +203,9 @@
         '<div class="pass-route"><div class="pt"><div class="code">' + f.from + '</div><div class="city">' + esc(f.fromCity) + '</div><div class="tm">' + f.dep + "</div></div>" +
         '<div class="mid">' + ICON.plane + esc(f.dur) + '</div><div class="pt r"><div class="code">' + f.to + '</div><div class="city">' + esc(f.toCity) + '</div><div class="tm">' + f.arr + "</div></div></div>" +
         '<dl class="pass-meta"><div><dt>예약번호</dt><dd class="mono">' + esc(f.pnr) + tip("공개 사이트라 일부만 표기 · 전체 번호는 항공사 앱 · 메일 확인") + "</dd></div><div><dt>수하물</dt><dd>" + esc(f.bag) + "</dd></div>" +
-        "<div><dt>탑승객</dt><dd>4명</dd></div><div><dt>항공사</dt><dd><a href=\"" + f.url + '" target="_blank" rel="noopener">웹사이트</a></dd></div></dl></article>';
+        "<div><dt>탑승객</dt><dd>4명</dd></div><div><dt>항공사</dt><dd><a href=\"" + f.url + '" target="_blank" rel="noopener">웹사이트</a></dd></div>' +
+        (f.board ? "<div><dt>탑승 시작</dt><dd class=\"mono\">" + esc(f.board) + "</dd></div><div><dt>게이트</dt><dd>" + esc(f.gate) + "</dd></div>" : "") + "</dl>" +
+        (f.seats ? '<div class="pass-seats"><span class="ps-ck">' + esc(f.ck) + "</span>" + f.seats.map(function (x) { return '<span class="seat"><b class="mono">' + esc(x[0]) + "</b>" + esc(x[1]) + "</span>"; }).join("") + "</div>" : "") + "</article>";
     }).join("");
   }
 
