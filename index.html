@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css?v=1">
 <link rel="stylesheet" href="family.css?v=1">
-<link rel="stylesheet" href="tokyo.css?v=7">
+<link rel="stylesheet" href="tokyo.css?v=8">
 </head>
 <body>
 <header class="top">
@@ -168,8 +168,14 @@
 
   <!-- ⑤ 식사 -->
   <section class="page" data-page="food" id="food" aria-labelledby="h-food">
-    <div class="sec-head"><div><span class="eyebrow">Food</span><h2 id="h-food">식사 계획 · 예산</h2></div><p>아침 숙소 · 점심 라멘 · 우동 · 편의점 · 저녁 초밥 · 노포</p></div>
+    <div class="sec-head"><div><span class="eyebrow">Food</span><h2 id="h-food">식사 계획 · 예산</h2></div><p>아침 숙소 · 점심 라멘 · 우동 · 체인 정식 · 저녁 초밥 · 노포 · 뷔페 후보</p></div>
     <div class="food-grid" id="foodGrid"></div>
+    <div class="sub-head"><h3>체인점 가이드 — 간판 · 대표 메뉴 · 가격대</h3></div>
+    <p class="small muted sec-note">점심: 요시노야 · 마츠야 · 스키야 · 오토야 · 야요이켄 / 저녁: 스시로 — 사진은 같은 체인 다른 매장 간판 예시 · 가격은 세금 포함 · 매장별 차이 있음</p>
+    <div class="food-grid" id="chainGrid"></div>
+    <div class="sub-head"><h3>뷔페 후보 (하루 저녁 · 1인 3~4만 원)</h3></div>
+    <p class="small muted sec-note" id="fxNote"></p>
+    <div class="food-grid" id="buffetGrid"></div>
     <div class="sub-head"><h3>저녁 예산 비교 (4인 · 만 원)</h3></div>
     <div class="card chart-card budget-card"><div id="budgetChart"></div></div>
     <div class="sub-head"><h3>교통비 · 입장료 (4인 · 성인 요금)</h3></div>
@@ -201,7 +207,7 @@
   <div class="foot"><span id="rev"></span> · 가족 공유용<br><small id="diag" class="diag"></small></div>
 </main>
 <script src="sync-config.js?v=1"></script>
-<script src="data.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="data.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

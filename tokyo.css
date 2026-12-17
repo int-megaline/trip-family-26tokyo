@@ -179,3 +179,20 @@
 .ev-desc { margin: 0 0 4px; font-size: 13px; line-height: 1.6; color: var(--fg); }
 .mart .mt-ph { margin: -14px -16px 8px; border-radius: 0; }
 .mart .mt-ph img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+
+/* ---------- R6 체인점 가이드 · 뷔페 후보 ---------- */
+.sec-note { margin: -4px 0 10px; }
+.chain .sign-chip { display: flex; gap: 8px; align-items: baseline; margin: 0 16px 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 12.5px; }
+.chain .sign-chip b { flex: none; font-size: 11px; color: var(--blue-ink); }
+.chain .ch-intro { margin: 0 16px 8px; font-size: 13px; line-height: 1.55; color: var(--fg-2); }
+.chain .ch-menu { list-style: none; margin: 0; padding: 0 16px 8px; display: grid; gap: 4px; }
+.chain .ch-menu li { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; padding: 5px 0; border-bottom: 1px dashed var(--line); }
+.chain .ch-menu li:last-child { border-bottom: 0; }
+.chain .ch-menu li b { flex: none; text-align: right; }
+.buffet .bf-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin: 0 16px 10px; }
+.buffet .bf-price b { font-size: 20px; }
+.buffet .bf-price span { font-size: 13px; color: var(--fg-2); }
+.buffet .bf-price em { font-style: normal; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.buffet .bf-price em.ok { background: var(--ok-bg); color: var(--ok-fg); }
+.buffet .bf-price em.warn { background: var(--warn-bg); color: var(--warn-fg); }
+.buffet .kv > div { grid-template-columns: 52px 1fr; }

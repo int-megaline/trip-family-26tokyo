@@ -498,12 +498,37 @@
         '<div class="links"><a class="chip-link" target="_blank" rel="noopener" href="' + gmap(f.q) + '">' + ICON.ext + "구글 지도</a>" +
         '<a class="chip-link" target="_blank" rel="noopener" href="' + gimg(f.q) + '">' + ICON.ext + "사진</a></div></article>";
     }).join("");
+    /* 체인점 가이드 */
+    var fx = T.fx, krw = function (y) { return Math.round(y * fx.rate / 1000) / 10; };
+    $("#chainGrid").innerHTML = T.chains.map(function (c) {
+      return '<article class="card food chain' + (c.star ? " star" : "") + '">' + photo(c.ph, c.q, "fd-ph") +
+        '<div class="fd-d">' + esc(c.when) + " · 체인</div>" +
+        "<h4>" + esc(c.n) + fn(c.fn) + (c.fn2 ? fn(c.fn2) : "") + "<small>" + esc(c.jp) + "</small></h4>" +
+        '<div class="sign-chip"><b>간판</b><span>' + esc(c.sign) + "</span></div>" +
+        '<p class="ch-intro">' + esc(c.intro) + "</p>" +
+        '<ul class="ch-menu">' + c.menu.map(function (m) { return "<li><span>" + esc(m[0]) + '</span><b class="num">' + esc(m[1]) + "</b></li>"; }).join("") + "</ul>" +
+        '<dl class="kv"><div><dt>가격대</dt><dd>' + esc(c.price) + (c.tip ? tip(c.tip) : "") + "</dd></div></dl>" +
+        '<div class="links"><a class="chip-link" target="_blank" rel="noopener" href="' + gmap(c.q) + '">' + ICON.ext + "근처 매장 지도</a>" +
+        '<a class="chip-link" target="_blank" rel="noopener" href="' + gimg(c.jp + " 看板") + '">' + ICON.ext + "간판 사진 더 보기</a></div></article>";
+    }).join("");
+    /* 뷔페 후보 */
+    $("#buffetGrid").innerHTML = T.buffets.map(function (b, i) {
+      var k = krw(b.price), over = b.price * fx.rate > 40000;
+      return '<article class="card food buffet' + (b.star ? " star" : "") + '">' + photo(b.ph, b.q, "fd-ph") +
+        '<div class="fd-d">뷔페 후보 ' + (i + 1) + " · " + esc(b.type) + "</div>" +
+        "<h4>" + esc(b.n) + fn(b.fn) + (b.fn2 ? fn(b.fn2) : "") + "<small>" + esc(b.jp) + " · " + esc(b.area) + "</small></h4>" +
+        '<div class="bf-price"><b class="num">' + yen(b.price) + (b.price === 3058 ? "~" : "") + '</b><span>1인 ≈ ' + k + "만 원" + (b.price === 3058 ? "~" : "") + '</span><em class="' + (over ? "warn" : "ok") + '">' + (over ? "상한 경계" : "예산 내") + "</em></div>" +
+        '<dl class="kv"><div><dt>요금</dt><dd>' + esc(b.priceTxt) + '</dd></div><div><dt>영업</dt><dd>' + esc(b.time) + '</dd></div><div><dt>추천일</dt><dd>' + esc(b.day) + '</dd></div><div><dt>장점</dt><dd>' + esc(b.pros) + '</dd></div><div><dt>주의</dt><dd>' + esc(b.note) + "</dd></div></dl>" +
+        '<div class="links"><a class="chip-link" target="_blank" rel="noopener" href="' + gmap(b.q) + '">' + ICON.ext + "구글 지도</a>" +
+        '<a class="chip-link" target="_blank" rel="noopener" href="' + gimg(b.q) + '">' + ICON.ext + "사진</a></div></article>";
+    }).join("");
+    $("#fxNote").innerHTML = "환산 기준 " + esc(fx.label) + fn(fx.fn) + " · 1인 3~4만 원 ≈ " + yen(Math.round(30000 / fx.rate)) + " ~ " + yen(Math.round(40000 / fx.rate)) + " · 가온 · 라온은 12세 이상이라 성인 요금";
     /* 저녁 예산 범위 막대 */
     var B = T.dinnerBudget, mx = 20;
     $("#budgetChart").innerHTML = '<div class="rng">' + B.rows.map(function (r) {
-      return '<div class="rng-row"><span class="lb">' + esc(r.n) + (r.tip ? tip(r.tip) : "") + "<small>" + esc(r.d) + '</small></span><div class="rng-tr"><i class="rng-bar" style="left:' + (r.lo / mx * 100) + "%;width:" + ((r.hi - r.lo) / mx * 100) + '%" title="' + r.lo + " ~ " + r.hi + '만 원"></i><b class="rng-cap" style="left:' + (B.cap / mx * 100) + '%"></b></div><span class="vv">' + r.lo + "~" + r.hi + "</span></div>";
+      return '<div class="rng-row"><span class="lb">' + esc(r.n) + (r.tip ? tip(r.tip) : "") + "<small>" + esc(r.d) + '</small></span><div class="rng-tr"><i class="rng-bar" style="left:' + (r.lo / mx * 100) + "%;width:" + Math.max((r.hi - r.lo) / mx * 100, 1.5) + '%" title="' + r.lo + (r.hi !== r.lo ? " ~ " + r.hi : "") + '만 원"></i><b class="rng-cap" style="left:' + (B.cap / mx * 100) + '%"></b></div><span class="vv">' + r.lo + (r.hi !== r.lo ? "~" + r.hi : "") + "</span></div>";
     }).join("") + '</div><div class="haxis rng-ax"><span></span><div class="ticks"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span></div><span></span></div>' +
-      '<p class="small muted rng-note"><i class="cap-key"></i>세로선 = 저녁 원칙 상한 4인 ' + B.cap + "만 원 (약 15,000~16,000엔)" + fn(1) + "</p>";
+      '<p class="small muted rng-note"><i class="cap-key"></i>세로선 = 저녁 원칙 상한 4인 ' + B.cap + "만 원 (약 " + yen(Math.round(B.cap * 10000 / T.fx.rate / 100) * 100) + " · " + esc(T.fx.label) + ")" + fn(1) + fn(T.fx.fn) + "</p>";
     var sum = 0;
     var rows = T.fees.map(function (f) {
       var v = f.adult == null ? "현장 확인" : f.adult === 0 ? "무료" : yen(f.adult);
