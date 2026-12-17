@@ -9,7 +9,7 @@
    ========================================================= */
 (function () {
   window.TRIP = {
-    revision: "R11",
+    revision: "R12",
     updated: "2026-12-17",
     title: "도쿄 가족여행",
     period: { label: "2026.12.19(토) ~ 12.22(화)", nights: "3박 4일" },
@@ -68,6 +68,7 @@
       matsuya: { f: "Matsuya Sendaiekimae Shop.jpg", by: "Kuha455405", lic: "CC BY-SA 3.0", cap: "마츠야 간판 (센다이역 앞 매장 예시)" },
       sukiya: { f: "Sukiya Shiraniwadai store.jpg", by: "Tokumeigakarinoaoshima", lic: "CC BY-SA 4.0", cap: "스키야 간판 (다른 매장 예시)" },
       ootoya: { f: "Ootoya Minami-Ikebukuro branch 2017-12-23.jpg", by: "Commons 이용자", lic: "CC0", cap: "오토야 간판 (미나미이케부쿠로점 예시)" },
+      hanamaru: { f: "Hanamaru Udon Sansan Dori Street.jpg", by: "Mr.ちゅらさん", lic: "CC BY-SA 4.0", cap: "하나마루 우동 간판 (다른 매장 예시)" },
       yayoiken: { f: "Yayoiken Kyobashi shop.jpg", by: "Tokumeigakarinoaoshima", lic: "CC BY-SA 4.0", cap: "야요이켄 간판 (다른 매장 예시)" },
       sushiro: { f: "Sushiro Tsurumi store.jpg", by: "Tokumeigakarinoaoshima", lic: "CC BY-SA 4.0", cap: "스시로 간판 (쓰루미점 예시)" },
       onyasai: { f: "On-Yasai-Nishio.jpg", by: "HQA02330", lic: "CC BY-SA 4.0", cap: "온야사이 간판 (다른 매장 예시)" },
@@ -415,6 +416,10 @@
         intro: "매장에서 직접 조리하는 가정식 정식 체인. 생선구이 · 닭요리 정식이 중심이라 부모님 입맛에도 무난.",
         menu: [["치킨 카아상니 정식 (대표 메뉴)", "990엔"], ["모로미 치킨 숯불구이 정식", "960엔"], ["시마홋케(임연수) + 모로미 치킨 정식", "1,120엔"]],
         price: "1인 약 1,000~1,500엔", fn: 34, q: "大戸屋 浅草", tip: "2026.5 기준 가격 · 2026.7.23 일부 가격 개정 → 매장 메뉴판 확인" },
+      { n: "하나마루 우동", jp: "はなまるうどん", when: "점심", ph: "hanamaru", sign: "주황 간판 · 흰 'はなまるうどん' 글씨 + 꽃 로고",
+        intro: "요시노야 그룹의 사누키 우동 셀프 체인. 카운터에서 우동을 받고 튀김 · 오뎅을 골라 담아 계산하는 방식이라 빠르고 저렴함.",
+        menu: [["가케 우동 (소)", "360엔"], ["온타마 붓카케 (소)", "490엔"], ["카레 우동 (소)", "680엔"], ["하나마루 가라아게 1개", "160엔"]],
+        price: "1인 약 500~900엔 (우동 + 튀김 1~2개)", fn: 52, q: "はなまるうどん 浅草", tip: "2026.2.17 가격 개정 반영 · 가케 (소)는 360엔 유지" },
       { n: "야요이켄", jp: "やよい軒", when: "점심", ph: "yayoiken", sign: "빨간 간판 · 흰 'やよい軒' 글씨",
         intro: "식권 발매기 방식 정식 체인. 밥 무료 리필 · 절임 반찬 무료라 많이 먹는 아이들에게 가성비 최고.",
         menu: [["쇼가야키(생강 돼지불고기) 정식 · 판매 1위", "약 800~900엔대 (추정)"], ["가라아게 + 쇼가야키 정식", "990엔"], ["극 쇼가야키 정식 (삼원돈)", "1,190엔"]],
@@ -476,6 +481,7 @@
       { n: "MUJI Diner 긴자", lo: 16.4, hi: 16.4, d: "Day 4 · 예산 초과", tip: "구루나비 점심 평균 약 2,000엔 → 1인 1만 원 초과 · 체인 정식으로 바꾸면 예산 내" },
       { n: "요시노야 · 마츠야", lo: 4.1, hi: 8.2, d: "체인 대안", tip: "500~1,000엔" },
       { n: "스키야", lo: 4.1, hi: 7.4, d: "체인 대안", tip: "500~900엔" },
+      { n: "하나마루 우동", lo: 4.1, hi: 7.4, d: "체인 대안", tip: "500~900엔" },
       { n: "야요이켄", lo: 7, hi: 9.8, d: "체인 대안", tip: "850~1,200엔" },
       { n: "오토야", lo: 8.2, hi: 12.3, d: "체인 대안 · 일부 초과", tip: "1,000~1,500엔 → 990엔대 정식 고르면 예산 내" }
     ] },
@@ -577,6 +583,7 @@
       { n: 49, t: "구루나비 · MUJI Diner 긴자 (점심 평균 2,000엔 · 11:00~22:00)", u: "https://gurunavi.com/ja/g120818/rev/rst" },
       { n: 50, t: "인천공항 주차 요금 · 감면 (장기 · 예약 1일 9,000원 · 다자녀 50% · 사전 등록)", u: "https://www.jeju.com/blog/flight-incheon-airport-parking" },
       { n: 51, t: "정책브리핑 · 인천대교 통행료 인하 (소형 5,500원 → 2,000원 · 2025.12.18~)", u: "https://www.korea.kr/news/policyNewsView.do?newsId=148956550" },
+      { n: 52, t: "pricey · 하나마루 우동 2026.2.17 가격 개정 (가케 소 360엔 · 온타마 붓카케 소 490엔 · 카레 우동 소 680엔)", u: "https://www.pricey.jp/web/articles/4638" },
       { n: 23, t: "대표 사진 · Wikimedia Commons (각 사진 하단에 저작자 · 라이선스 표기 · '예시'는 같은 메뉴 · 체인 다른 매장)", u: "https://commons.wikimedia.org" }
     ]
   };
