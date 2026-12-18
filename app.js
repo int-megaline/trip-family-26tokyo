@@ -209,17 +209,35 @@
         (f.seats ? '<div class="pass-seats"><span class="ps-ck">' + esc(f.ck) + (f.qr ? " · 이름을 누르면 탑승권 QR" : "") + "</span>" + f.seats.map(function (x, i) {
           return f.qr ? '<button type="button" class="seat bp-open" data-bp="' + T.flights.indexOf(f) + ":" + i + '" aria-label="' + esc(x[1]) + ' 모바일 탑승권 QR 보기"><b class="mono">' + esc(x[0]) + "</b>" + esc(x[1]) + ICON.qr + "</button>" : '<span class="seat"><b class="mono">' + esc(x[0]) + "</b>" + esc(x[1]) + "</span>";
         }).join("") + (f.qr ? '<button type="button" class="btn primary bp-all" data-bp="' + T.flights.indexOf(f) + ':0">모바일 탑승권 4매 보기</button>' : "") + "</div>" : "") + "</article>";
-    }).join("");
+    }).join("") + vjwCard();
+  }
+
+  /* ---------- Visit Japan Web 입국 심사 · 세관 QR (여권 정보 포함 → 암호화 데이터 안에만 보관) ---------- */
+  function vjwReady() { return T.vjw ? T.vjw.list.filter(function (x) { return x[2]; }) : []; }
+  function vjwCard() {
+    if (!T.vjw) return "";
+    var ok = vjwReady(), miss = T.vjw.list.filter(function (x) { return !x[2]; });
+    return '<article class="card pass vjw-card"><div class="pass-top"><span class="dir"><em>입국</em>12/19 (토) · 나리타 T1</span><span class="fno">Visit Japan Web</span></div>' +
+      '<p class="vjw-lead">입국 심사 · 세관 신고 QR — 심사대 · 세관 키오스크에서 <b>1인 1매씩</b> 제시' + tip("가족이라도 각자 QR을 읽혀야 함 · 사이트 안에 저장돼 있어 로밍 · 데이터 없이도 열림 · 여권 정보가 들어 있어 비밀번호 잠금 데이터에만 보관") + "</p>" +
+      '<div class="pass-seats vjw-seats">' + T.vjw.list.map(function (x) {
+        return x[2] ? '<button type="button" class="seat bp-open" data-bp="vjw:' + ok.indexOf(x) + '" aria-label="' + esc(x[0]) + ' 입국 QR 보기"><b>' + esc(x[0]) + '</b><span class="vjw-en mono">' + esc(x[1]) + "</span>" + ICON.qr + "</button>"
+          : '<span class="seat vjw-miss" title="QR 미등록"><b>' + esc(x[0]) + '</b><span class="vjw-en">미등록</span></span>';
+      }).join("") +
+      (ok.length ? '<button type="button" class="btn primary bp-all" data-bp="vjw:0">입국 QR ' + ok.length + "매 보기</button>" : "") + "</div>" +
+      (miss.length ? '<p class="vjw-warn">' + miss.map(function (x) { return esc(x[0]); }).join(" · ") + ' QR 아직 없음 → Visit Japan Web 앱에서 발급 화면 캡처해 공유하면 추가 · 원본 앱 화면도 그대로 사용 가능</p>' : "") +
+      '<p class="vjw-src">출처: <a href="' + T.vjw.url + '" target="_blank" rel="noopener">Visit Japan Web (일본 디지털청)</a> 발급 QR을 재생성 · ' + esc(T.vjw.got) + " 반영</p></article>";
   }
 
   /* ---------- 모바일 탑승권 QR (BCBP 데이터 → QR 재생성 · 데이터는 암호화 파일 안에만 있음) ---------- */
   var BP = (function () {
     var fi = 0, ix = 0, m = null;
-    function qrSvg(text) {
+    function qrSvg(text, kind) {
       try { var q = qrcode(0, "M"); q.addData(text, "Byte"); q.make(); return q.createSvgTag({ cellSize: 8, margin: 4, scalable: true }); }
-      catch (e) { return '<p class="small">QR 생성 실패 — 에어서울 앱 탑승권 사용</p>'; }
+      catch (e) { return '<p class="small">QR 생성 실패 — ' + (kind === "VJW" ? "Visit Japan Web 앱" : "에어서울 앱 탑승권") + " 사용</p>"; }
     }
+    function list() { return fi === "vjw" ? vjwReady() : T.flights[fi].qr; }
     function draw() {
+      if (fi === "vjw") return drawVjw();
       var f = T.flights[fi], r = f.qr[ix];
       m.innerHTML = '<div class="bp-card" role="dialog" aria-modal="true" aria-label="모바일 탑승권">' +
         '<div class="bp-hd"><b>' + esc(f.air) + " " + esc(f.no) + '</b><span>' + esc(f.date) + " · " + esc(f.from) + " → " + esc(f.to) + '</span><button type="button" class="bp-x" data-bpx aria-label="닫기">×</button></div>' +
@@ -227,7 +245,19 @@
         '<div class="bp-qr">' + qrSvg(r[2]) + "</div>" +
         '<dl class="bp-meta"><div><dt>탑승 시작</dt><dd class="mono">' + esc(f.board || "-") + '</dd></div><div><dt>출발</dt><dd class="mono">' + esc(f.dep) + '</dd></div><div><dt>게이트</dt><dd>' + esc((f.gate || "-").split(" · ")[0]) + "</dd></div></dl>" +
         '<p class="bp-tip">화면 밝기를 최대로 · 스캐너에 화면을 평평하게 대기 · 문제가 있으면 에어서울 앱 탑승권 사용</p>' +
-        '<div class="bp-nav"><button type="button" class="btn" data-bpn="-1"' + (ix === 0 ? " disabled" : "") + '>← 이전</button><span>' + (ix + 1) + " / " + f.qr.length + '</span><button type="button" class="btn" data-bpn="1"' + (ix === f.qr.length - 1 ? " disabled" : "") + ">다음 →</button></div></div>";
+        nav() + "</div>";
+    }
+    function nav() {
+      var n = list().length;
+      return '<div class="bp-nav"><button type="button" class="btn" data-bpn="-1"' + (ix === 0 ? " disabled" : "") + '>← 이전</button><span>' + (ix + 1) + " / " + n + '</span><button type="button" class="btn" data-bpn="1"' + (ix === n - 1 ? " disabled" : "") + ">다음 →</button></div>";
+    }
+    function drawVjw() {
+      var r = vjwReady()[ix];
+      m.innerHTML = '<div class="bp-card vjw-bp" role="dialog" aria-modal="true" aria-label="Visit Japan Web 입국 QR">' +
+        '<div class="bp-hd vjw-hd"><b>Visit Japan Web</b><span>입국 심사 · 세관 신고 QR · 나리타 12/19</span><button type="button" class="bp-x" data-bpx aria-label="닫기">×</button></div>' +
+        '<div class="bp-name"><span>' + esc(r[0]) + '</span><b class="mono vjw-nm">' + esc(r[1]) + '</b></div>' +
+        '<div class="bp-qr">' + qrSvg(r[2], "VJW") + "</div>" +
+        '<p class="bp-tip">입국 심사대 · 세관 전자신고 키오스크에 이 화면 제시 · 밝기 최대 · 인식 안 되면 Visit Japan Web 앱 원본 화면 사용</p>' + nav() + "</div>";
     }
     function open(f, i) {
       fi = f; ix = i;
@@ -235,21 +265,21 @@
         m = document.createElement("div"); m.className = "bp-modal"; document.body.appendChild(m);
         m.addEventListener("click", function (e) {
           if (e.target === m || e.target.closest("[data-bpx]")) return close();
-          var n = e.target.closest("[data-bpn]"); if (n) { ix = Math.max(0, Math.min(T.flights[fi].qr.length - 1, ix + (+n.getAttribute("data-bpn")))); draw(); }
+          var n = e.target.closest("[data-bpn]"); if (n) { ix = Math.max(0, Math.min(list().length - 1, ix + (+n.getAttribute("data-bpn")))); draw(); }
         });
         document.addEventListener("keydown", function (e) {
           if (!m || m.hidden) return;
           if (e.key === "Escape") close();
-          else if (e.key === "ArrowRight" && ix < T.flights[fi].qr.length - 1) { ix++; draw(); }
+          else if (e.key === "ArrowRight" && ix < list().length - 1) { ix++; draw(); }
           else if (e.key === "ArrowLeft" && ix > 0) { ix--; draw(); }
         });
         var sx = 0; m.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; }, { passive: true });
-        m.addEventListener("touchend", function (e) { var d = e.changedTouches[0].clientX - sx; if (Math.abs(d) > 60) { var n = ix + (d < 0 ? 1 : -1); if (n >= 0 && n < T.flights[fi].qr.length) { ix = n; draw(); } } });
+        m.addEventListener("touchend", function (e) { var d = e.changedTouches[0].clientX - sx; if (Math.abs(d) > 60) { var n = ix + (d < 0 ? 1 : -1); if (n >= 0 && n < list().length) { ix = n; draw(); } } });
       }
       m.hidden = false; document.body.classList.add("modal-open"); draw();
     }
     function close() { m.hidden = true; m.innerHTML = ""; document.body.classList.remove("modal-open"); }
-    document.addEventListener("click", function (e) { var b = e.target.closest("[data-bp]"); if (!b) return; var p = b.getAttribute("data-bp").split(":"); open(+p[0], +p[1]); });
+    document.addEventListener("click", function (e) { var b = e.target.closest("[data-bp]"); if (!b) return; var p = b.getAttribute("data-bp").split(":"); open(p[0] === "vjw" ? "vjw" : +p[0], +p[1]); });
     return { open: open };
   })();
 
@@ -463,6 +493,7 @@
           '<div class="ev-meta"><span>' + ICON.pin + esc(it.place) + "</span>" +
           (it.by && it.by !== "-" ? "<span>" + ICON.car + esc(it.by) + "</span>" : "") + "</div>" +
           infoBox(it) +
+          (it.vjw && vjwReady().length ? '<button type="button" class="btn primary vjw-ev" data-bp="vjw:0">' + ICON.qr + " 입국 QR 보기 (Visit Japan Web)</button>" : "") +
           placeLinks(it) +
           '<details class="memo ev-fm" data-evm="' + evKey(day.id, it) + '"><summary>메모 · 팁<em class="fm-dot" hidden>가족 메모</em></summary>' + (it.memo ? "<p>" + esc(it.memo) + "</p>" : "") +
             '<div class="ck-memo" data-memo="' + evKey(day.id, it) + '"><label class="sr" for="m-' + evKey(day.id, it) + '">가족 메모</label><textarea id="m-' + evKey(day.id, it) + '" rows="2" placeholder="가족 메모 입력 (모두에게 공유 · 자동 저장)"></textarea><div class="ck-memo-ft"><span class="ck-st" aria-live="polite"></span></div></div></details>' +
