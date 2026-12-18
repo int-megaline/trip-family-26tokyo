@@ -28,7 +28,7 @@
     if (!g) {
       g = document.createElement("div"); g.id = "gate"; g.setAttribute("role", "dialog"); g.setAttribute("aria-modal", "true");
       g.innerHTML = '<form class="gate-card" id="gateForm" novalidate><img src="icons/icon-192.png" alt="" width="64" height="64"><h1>도쿄 가족여행 2026</h1><p>가족 전용 페이지 · 비밀번호를 입력해 줘</p>' +
-        '<label for="gatePw" class="sr">비밀번호</label><input id="gatePw" type="password" autocomplete="current-password" placeholder="가족 비밀번호" required>' +
+        '<label for="gatePw" class="sr">비밀번호</label><input id="gatePw" type="password" inputmode="numeric" autocomplete="current-password" placeholder="가족 비밀번호" required>' +
         '<p class="gate-err" id="gateErr" hidden></p><button type="submit" id="gateBtn">열기</button><small>한 번 열면 이 기기에서는 다시 묻지 않음 (오프라인 가능)</small></form>';
       document.body.appendChild(g);
       document.getElementById("gateForm").addEventListener("submit", function (ev) {
