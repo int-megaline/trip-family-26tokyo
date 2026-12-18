@@ -220,11 +220,11 @@
     return '<article class="card pass vjw-card"><div class="pass-top"><span class="dir"><em>입국</em>12/19 (토) · 나리타 T1</span><span class="fno">Visit Japan Web</span></div>' +
       '<p class="vjw-lead">입국 심사 · 세관 신고 QR — 심사대 · 세관 키오스크에서 <b>1인 1매씩</b> 제시' + tip("가족이라도 각자 QR을 읽혀야 함 · 사이트 안에 저장돼 있어 로밍 · 데이터 없이도 열림 · 여권 정보가 들어 있어 비밀번호 잠금 데이터에만 보관") + "</p>" +
       '<div class="pass-seats vjw-seats">' + T.vjw.list.map(function (x) {
-        return x[2] ? '<button type="button" class="seat bp-open" data-bp="vjw:' + ok.indexOf(x) + '" aria-label="' + esc(x[0]) + ' 입국 QR 보기"><b>' + esc(x[0]) + '</b><span class="vjw-en mono">' + esc(x[1]) + "</span>" + ICON.qr + "</button>"
-          : '<span class="seat vjw-miss" title="QR 미등록"><b>' + esc(x[0]) + '</b><span class="vjw-en">미등록</span></span>';
+        return x[2] ? '<button type="button" class="seat bp-open" data-bp="vjw:' + ok.indexOf(x) + '" aria-label="' + esc(x[1]) + ' 입국 QR 보기"><b>' + esc(x[1]) + "</b>" + ICON.qr + "</button>"
+          : '<span class="seat vjw-miss" title="QR 미등록"><b>' + esc(x[1]) + '</b><span class="vjw-en">미등록</span></span>';
       }).join("") +
       (ok.length ? '<button type="button" class="btn primary bp-all" data-bp="vjw:0">입국 QR ' + ok.length + "매 보기</button>" : "") + "</div>" +
-      (miss.length ? '<p class="vjw-warn">' + miss.map(function (x) { return esc(x[0]); }).join(" · ") + ' QR 아직 없음 → Visit Japan Web 앱에서 발급 화면 캡처해 공유하면 추가 · 원본 앱 화면도 그대로 사용 가능</p>' : "") +
+      (miss.length ? '<p class="vjw-warn">' + miss.map(function (x) { return esc(x[1]); }).join(" · ") + ' QR 아직 없음 → Visit Japan Web 앱에서 발급 화면 캡처해 공유하면 추가 · 원본 앱 화면도 그대로 사용 가능</p>' : "") +
       '<p class="vjw-src">출처: <a href="' + T.vjw.url + '" target="_blank" rel="noopener">Visit Japan Web (일본 디지털청)</a> 발급 QR을 재생성 · ' + esc(T.vjw.got) + " 반영</p></article>";
   }
 
@@ -255,7 +255,7 @@
       var r = vjwReady()[ix];
       m.innerHTML = '<div class="bp-card vjw-bp" role="dialog" aria-modal="true" aria-label="Visit Japan Web 입국 QR">' +
         '<div class="bp-hd vjw-hd"><b>Visit Japan Web</b><span>입국 심사 · 세관 신고 QR · 나리타 12/19</span><button type="button" class="bp-x" data-bpx aria-label="닫기">×</button></div>' +
-        '<div class="bp-name"><span>' + esc(r[0]) + '</span><b class="mono vjw-nm">' + esc(r[1]) + '</b></div>' +
+        '<div class="bp-name"><span>' + esc(r[1]) + "</span></div>" +
         '<div class="bp-qr">' + qrSvg(r[2], "VJW") + "</div>" +
         '<p class="bp-tip">입국 심사대 · 세관 전자신고 키오스크에 이 화면 제시 · 밝기 최대 · 인식 안 되면 Visit Japan Web 앱 원본 화면 사용</p>' + nav() + "</div>";
     }

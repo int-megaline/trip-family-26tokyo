@@ -382,3 +382,6 @@ html.locked body > *:not(#gate):not(script) { visibility: hidden; }
 .btn.vjw-ev { display: inline-flex; align-items: center; gap: 6px; margin: 8px 0 4px; min-height: 40px; }
 .btn.vjw-ev .ic-qr { width: 16px; height: 16px; }
 @media (max-width: 420px) { .vjw-seats .seat { flex: 1 1 calc(50% - 6px); min-width: 0; justify-content: space-between; } .vjw-seats .vjw-en { font-size: 10px; } }
+
+.vjw-seats .bp-open { justify-content: space-between; }
+@media (min-width: 421px) { .vjw-seats .seat { min-width: 110px; } }
