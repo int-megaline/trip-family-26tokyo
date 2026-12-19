@@ -15,10 +15,12 @@
      data.js 는 기본값 · 편집자가 저장한 일자별 일정(tk26_trip_edits/d1~d4)이 있으면 그것으로 교체 */
   var DEF = JSON.parse(JSON.stringify(window.TRIP.days.map(function (d) { return d.items; })));
   var EDK = "tk26-edits";
+  var EDIT_MIN = Date.parse("2026-12-19T12:45:00+09:00"); /* 이 시각 이전 편집본은 data.js 보다 오래됨 → 적용 안 함 */
   var edCache = (function () { try { return JSON.parse(localStorage.getItem(EDK) || "{}") || {}; } catch (e) { return {}; } })();
   function applyEdits() {
     window.TRIP.days.forEach(function (d, i) {
       var e = edCache[d.id];
+      if (e && !(Number(e.at) > EDIT_MIN)) e = null; /* 데이터 개정(R17) 이전에 저장된 편집본은 무시 */
       d.items = e && e.items ? JSON.parse(JSON.stringify(e.items)) : JSON.parse(JSON.stringify(DEF[i]));
       d.edited = !!(e && e.items);
     });

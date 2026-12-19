@@ -20,7 +20,7 @@
     (0, eval)(text);
     var g = document.getElementById("gate"); if (g) g.remove();
     document.documentElement.classList.remove("locked");
-    var s = document.createElement("script"); s.src = "app.js?v=19"; document.body.appendChild(s);
+    var s = document.createElement("script"); s.src = "app.js?v=20"; document.body.appendChild(s);
   }
   window.TK26_LOCK = function () { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); };
   function showGate(msg) {
