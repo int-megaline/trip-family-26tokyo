@@ -385,3 +385,11 @@ html.locked body > *:not(#gate):not(script) { visibility: hidden; }
 
 .vjw-seats .bp-open { justify-content: space-between; }
 @media (min-width: 421px) { .vjw-seats .seat { min-width: 110px; } }
+
+/* ---------- R17 식사 점심 · 저녁 아코디언 ---------- */
+.food-acc + .food-acc { margin-top: 10px; }
+.food-acc > summary b { font-size: 16px; }
+.fa-body { padding: 14px 16px 18px; }
+.fa-h { margin: 18px 0 10px; font-size: 14px; font-weight: 700; color: var(--fg-2); }
+.fa-h:first-child { margin-top: 2px; }
+@media (max-width: 560px) { .fa-body { padding: 12px 12px 14px; } }

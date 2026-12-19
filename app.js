@@ -590,16 +590,20 @@
 
   /* ---------- Food ---------- */
   function renderFood() {
-    $("#foodGrid").innerHTML = T.foods.map(function (f) {
+    var foodCard = function (f) {
       return '<article class="card food' + (f.star ? " star" : "") + '">' + photo(f.ph, null, "fd-ph") + '<div class="fd-d">' + esc(f.d) + "</div>" +
         "<h4>" + esc(f.name) + fn(f.fn) + "<small>" + esc(f.area) + "</small></h4>" +
         '<dl class="kv"><div><dt>메뉴</dt><dd>' + esc(f.menu) + "</dd></div><div><dt>가격</dt><dd>" + esc(f.price) + "</dd></div><div><dt>메모</dt><dd>" + esc(f.note) + "</dd></div></dl>" +
         '<div class="links"><a class="chip-link" target="_blank" rel="noopener" href="' + gmap(f.q) + '">' + ICON.ext + "구글 지도</a>" +
         '<a class="chip-link" target="_blank" rel="noopener" href="' + gimg(f.q) + '">' + ICON.ext + "사진</a></div></article>";
-    }).join("");
+    };
+    var isL = function (t) { return /점심/.test(t); };
+    var fL = T.foods.filter(function (f) { return isL(f.d); }), fD = T.foods.filter(function (f) { return !isL(f.d); });
+    $("#foodGridL").innerHTML = fL.map(foodCard).join("");
+    $("#foodGridD").innerHTML = fD.map(foodCard).join("");
     /* 체인점 가이드 */
     var fx = T.fx, krw = function (y) { return Math.round(y * fx.rate / 1000) / 10; };
-    $("#chainGrid").innerHTML = T.chains.map(function (c) {
+    var chainCard = function (c) {
       return '<article class="card food chain' + (c.star ? " star" : "") + '">' + photo(c.ph, c.q, "fd-ph") +
         '<div class="fd-d">' + esc(c.when) + " · 체인</div>" +
         "<h4>" + esc(c.n) + fn(c.fn) + (c.fn2 ? fn(c.fn2) : "") + "<small>" + esc(c.jp) + "</small></h4>" +
@@ -609,7 +613,12 @@
         '<dl class="kv"><div><dt>가격대</dt><dd>' + esc(c.price) + (c.tip ? tip(c.tip) : "") + "</dd></div></dl>" +
         '<div class="links"><a class="chip-link" target="_blank" rel="noopener" href="' + gmap(c.q) + '">' + ICON.ext + "근처 매장 지도</a>" +
         '<a class="chip-link" target="_blank" rel="noopener" href="' + gimg(c.jp + " 看板") + '">' + ICON.ext + "간판 사진 더 보기</a></div></article>";
-    }).join("");
+    };
+    var cL = T.chains.filter(function (c) { return isL(c.when); }), cD = T.chains.filter(function (c) { return !isL(c.when); });
+    $("#chainGridL").innerHTML = cL.map(chainCard).join("");
+    $("#chainGridD").innerHTML = cD.map(chainCard).join("");
+    $("#accLunchSum").textContent = "식당 " + fL.length + "곳 · 체인 " + cL.length + "곳 · 1인 1만 원 상한";
+    $("#accDinnerSum").textContent = "식당 " + fD.length + "곳 · 체인 " + cD.length + "곳 · 뷔페 " + T.buffets.length + "곳 · 4인 15만 원 상한";
     /* 뷔페 후보 */
     $("#buffetGrid").innerHTML = T.buffets.map(function (b, i) {
       var k = krw(b.price), over = b.price * fx.rate > 40000;

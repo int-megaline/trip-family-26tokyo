@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css?v=1">
 <link rel="stylesheet" href="family.css?v=1">
-<link rel="stylesheet" href="tokyo.css?v=18">
+<link rel="stylesheet" href="tokyo.css?v=19">
 </head>
 <body>
 <header class="top">
@@ -179,13 +179,28 @@
   <!-- ⑤ 식사 -->
   <section class="page" data-page="food" id="food" aria-labelledby="h-food">
     <div class="sec-head"><div><span class="eyebrow">Food</span><h2 id="h-food">식사 계획 · 예산</h2></div><p>Day 1 모모파라다이스 · Day 2 스시로 · 점심 체인 정식 · 뷔페 대안</p></div>
-    <div class="food-grid" id="foodGrid"></div>
-    <div class="sub-head"><h3>체인점 가이드 — 간판 · 대표 메뉴 · 가격대</h3></div>
-    <p class="small muted sec-note">점심: 요시노야 · 마츠야 · 스키야 · 오토야 · 하나마루 우동 · 야요이켄 / 저녁: 스시로 — 사진은 같은 체인 다른 매장 간판 예시 · 가격은 세금 포함 · 매장별 차이 있음</p>
-    <div class="food-grid" id="chainGrid"></div>
-    <div class="sub-head"><h3>뷔페 · 무제한 — Day 1 모모파라다이스 확정 + 체인 대안 2곳</h3></div>
-    <p class="small muted sec-note" id="fxNote"></p>
-    <div class="food-grid" id="buffetGrid"></div>
+    <details class="card acc food-acc" id="accLunch">
+      <summary><b>점심</b><span id="accLunchSum"></span><em class="acc-ic" aria-hidden="true"></em></summary>
+      <div class="acc-body fa-body">
+        <h4 class="fa-h">일정별 점심 식당</h4>
+        <div class="food-grid" id="foodGridL"></div>
+        <h4 class="fa-h">체인점 가이드 — 간판 · 대표 메뉴 · 가격대</h4>
+        <p class="small muted sec-note">요시노야 · 마츠야 · 스키야 · 오토야 · 하나마루 우동 · 야요이켄 — 사진은 같은 체인 다른 매장 간판 예시 · 가격은 세금 포함 · 매장별 차이 있음</p>
+        <div class="food-grid" id="chainGridL"></div>
+      </div>
+    </details>
+    <details class="card acc food-acc" id="accDinner">
+      <summary><b>저녁</b><span id="accDinnerSum"></span><em class="acc-ic" aria-hidden="true"></em></summary>
+      <div class="acc-body fa-body">
+        <h4 class="fa-h">일정별 저녁 식당 · 대안</h4>
+        <div class="food-grid" id="foodGridD"></div>
+        <h4 class="fa-h">체인점 가이드 — 회전초밥</h4>
+        <div class="food-grid" id="chainGridD"></div>
+        <h4 class="fa-h">뷔페 · 무제한 — Day 1 모모파라다이스 확정 + 체인 대안 2곳</h4>
+        <p class="small muted sec-note" id="fxNote"></p>
+        <div class="food-grid" id="buffetGrid"></div>
+      </div>
+    </details>
   </section>
 
   <!-- ⑥ 비용 -->
